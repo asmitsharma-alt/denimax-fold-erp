@@ -134,6 +134,11 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
 
             return Dialog(
               backgroundColor: AppColors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: const BorderSide(color: AppColors.border, width: 0.75),
+              ),
+              clipBehavior: Clip.antiAlias,
               insetPadding: isMobile
                   ? const EdgeInsets.symmetric(horizontal: 10, vertical: 16)
                   : const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -141,34 +146,42 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                 width: isMobile ? double.infinity : 860,
                 constraints: BoxConstraints(maxHeight: isMobile ? screenHeight * 0.92 : 740),
                 child: Column(
-                  children: [
-                    // Header
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 20, vertical: 14),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.inventory_2_rounded, color: Colors.white, size: 20),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              isMobile ? 'New Intake & 8-Wash Matrix' : 'New Lot-Based Intake & 8-Wash Allocation Matrix',
-                              style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
-                              overflow: TextOverflow.ellipsis,
+                    children: [
+                      // Header
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 20, vertical: 14),
+                        decoration: const BoxDecoration(
+                          color: AppColors.surfaceLight,
+                          border: Border(bottom: BorderSide(color: AppColors.border, width: 0.75)),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(Icons.add_task_rounded, color: Colors.white, size: 18),
                             ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.close, color: Colors.white, size: 20),
-                            onPressed: () => Navigator.of(context).pop(),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                          ),
-                        ],
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                isMobile ? 'New Intake & Wash Matrix' : 'New Lot-Based Intake & 8-Wash Allocation Matrix',
+                                style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: -0.3),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary, size: 20),
+                              onPressed: () => Navigator.of(context).pop(),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
 
                     // Body
                     Expanded(

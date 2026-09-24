@@ -87,7 +87,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
           child: TextField(
             decoration: InputDecoration(
               hintText: 'Search by client, firm, phone...',
@@ -107,43 +107,77 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
               ? const Center(
                   child: Text('No customers found', style: TextStyle(color: AppColors.textMuted)),
                 )
-              : ListView.separated(
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   itemCount: customers.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.border),
                   itemBuilder: (context, index) {
                     final c = customers[index];
-                    final isSelected = _selectedCustomer?.id == c.id;
+                    final isSelected = _selectedCustomer?.id == c.id && isDualPane;
 
-                    return ListTile(
-                      selected: isSelected,
-                      selectedTileColor: AppColors.surfaceLight,
-                      leading: CircleAvatar(
-                        backgroundColor: AppColors.primary,
-                        child: Text(
-                          c.customerName.isNotEmpty ? c.customerName[0].toUpperCase() : 'C',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    return Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppColors.surfaceLight : AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isSelected ? AppColors.primary : AppColors.border,
+                          width: isSelected ? 1.5 : 0.75,
                         ),
                       ),
-                      title: Text(
-                        c.customerName,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () {
+                          setState(() => _selectedCustomer = c);
+                          widget.onCustomerSelected?.call(c);
+                          if (!isDualPane) {
+                            _showCustomerDetailsModal(context, c);
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: AppColors.secondary,
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    c.customerName.isNotEmpty ? c.customerName[0].toUpperCase() : 'C',
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      c.customerName,
+                                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.3, color: AppColors.textPrimary),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    if (c.companyName != null && c.companyName!.isNotEmpty)
+                                      Text(
+                                        c.companyName!,
+                                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+                                      ),
+                                    Text(
+                                      c.mobileNumber,
+                                      style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
+                            ],
+                          ),
+                        ),
                       ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (c.companyName != null && c.companyName!.isNotEmpty)
-                            Text(c.companyName!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                          Text(c.mobileNumber, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                        ],
-                      ),
-                      trailing: const Icon(Icons.chevron_right, size: 18, color: AppColors.textMuted),
-                      onTap: () {
-                        setState(() => _selectedCustomer = c);
-                        widget.onCustomerSelected?.call(c);
-                        if (!isDualPane) {
-                          _showCustomerDetailsModal(context, c);
-                        }
-                      },
                     );
                   },
                 ),
@@ -480,12 +514,28 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) {
         return Consumer(
           builder: (sheetCtx, modalRef, _) {
             return SizedBox(
               height: MediaQuery.of(context).size.height * 0.85,
-              child: _buildCustomer360Profile(customer, modalRef),
+              child: Column(
+                children: [
+                  Container(
+                    margin: const EdgeInsets.only(top: 10, bottom: 6),
+                    width: 36,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: const Color(0x4DEBEBF5),
+                      borderRadius: BorderRadius.circular(2.5),
+                    ),
+                  ),
+                  Expanded(child: _buildCustomer360Profile(customer, modalRef)),
+                ],
+              ),
             );
           },
         );

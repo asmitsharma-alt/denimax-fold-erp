@@ -90,67 +90,97 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
 
       return Scaffold(
         key: _coverScaffoldKey,
+        backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: Text(_getCoverTitle(widget.title), overflow: TextOverflow.ellipsis, maxLines: 1),
+          backgroundColor: AppColors.background,
+          title: Text(
+            _getCoverTitle(widget.title),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.4,
+              color: AppColors.textPrimary,
+            ),
+          ),
           actions: widget.actions,
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(0.75),
+            child: Divider(height: 0.75, color: AppColors.divider),
+          ),
         ),
         drawer: _buildMobileDrawer(context),
         body: widget.body,
         floatingActionButton: widget.floatingActionButton,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: navBarCurrentIndex,
-          onDestinationSelected: (idx) {
-            if (idx < 4) {
-              widget.onDestinationSelected(primaryIndexMap[idx]);
-            } else {
-              _coverScaffoldKey.currentState?.openDrawer();
-            }
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.local_laundry_service_outlined),
-              selectedIcon: Icon(Icons.local_laundry_service_rounded, color: AppColors.primaryLight),
-              label: 'Lots',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined),
-              selectedIcon: Icon(Icons.receipt_long_rounded, color: AppColors.primaryLight),
-              label: 'Invoices',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.account_balance_wallet_outlined),
-              selectedIcon: Icon(Icons.account_balance_wallet_rounded, color: AppColors.primaryLight),
-              label: 'Khata',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.analytics_outlined),
-              selectedIcon: Icon(Icons.analytics_rounded, color: AppColors.primaryLight),
-              label: 'P&L',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.menu_rounded),
-              selectedIcon: Icon(Icons.menu_open_rounded, color: AppColors.primaryLight),
-              label: 'Menu',
-            ),
-          ],
+        bottomNavigationBar: Container(
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(top: BorderSide(color: AppColors.divider, width: 0.75)),
+          ),
+          child: NavigationBar(
+            height: 60,
+            backgroundColor: Colors.transparent,
+            selectedIndex: navBarCurrentIndex,
+            onDestinationSelected: (idx) {
+              if (idx < 4) {
+                widget.onDestinationSelected(primaryIndexMap[idx]);
+              } else {
+                _coverScaffoldKey.currentState?.openDrawer();
+              }
+            },
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.local_laundry_service_outlined),
+                selectedIcon: Icon(Icons.local_laundry_service_rounded),
+                label: 'Lots',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.receipt_long_outlined),
+                selectedIcon: Icon(Icons.receipt_long_rounded),
+                label: 'Invoices',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.account_balance_wallet_outlined),
+                selectedIcon: Icon(Icons.account_balance_wallet_rounded),
+                label: 'Khata',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.analytics_outlined),
+                selectedIcon: Icon(Icons.analytics_rounded),
+                label: 'P&L',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.menu_rounded),
+                selectedIcon: Icon(Icons.menu_open_rounded),
+                label: 'Menu',
+              ),
+            ],
+          ),
         ),
       );
     }
 
     // 2. Inner Main Display (~7.6") or DeX Mode (Dual-Pane Master-Detail)
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
+        backgroundColor: AppColors.background,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(0.75),
+          child: Divider(height: 0.75, color: AppColors.divider),
+        ),
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: AppColors.primary,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: const Text(
-                'DENIMAX FOLD',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1),
+                'DENIMAX',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.white),
               ),
             ),
             const SizedBox(width: 12),
@@ -159,26 +189,34 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
                 widget.title,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.4,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(width: 8),
             if (metrics.isDeX)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceHighlight,
-                  borderRadius: BorderRadius.circular(4),
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: AppColors.border, width: 0.5),
                 ),
-                child: const Text('DeX Mode', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                child: const Text('DeX Mode', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
               )
             else if (metrics.isLandscapeFloor)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.floorAccent.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(4),
+                  color: AppColors.accent.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: AppColors.accent.withValues(alpha: 0.3), width: 0.5),
                 ),
-                child: const Text('Floor Landscape', style: TextStyle(fontSize: 10, color: AppColors.floorAccent)),
+                child: const Text('Floor Landscape', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.accent)),
               ),
           ],
         ),
@@ -189,11 +227,11 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 children: [
-                  _shortcutTag('Ctrl+N', 'New'),
+                  _shortcutTag('⌘N', 'New'),
                   const SizedBox(width: 6),
-                  _shortcutTag('Ctrl+P', 'Print'),
+                  _shortcutTag('⌘P', 'Print'),
                   const SizedBox(width: 6),
-                  _shortcutTag('Ctrl+F', 'Find'),
+                  _shortcutTag('⌘F', 'Find'),
                 ],
               ),
             ),
@@ -201,7 +239,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
       ),
       body: Row(
         children: [
-          // Navigation Rail
+          // iPadOS / macOS style Navigation Rail
           LayoutBuilder(
             builder: (context, constraints) {
               return SingleChildScrollView(
@@ -213,11 +251,12 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
                       onDestinationSelected: widget.onDestinationSelected,
                       labelType: NavigationRailLabelType.all,
                       backgroundColor: AppColors.surface,
+                      indicatorColor: AppColors.primary.withValues(alpha: 0.18),
                       destinations: widget.destinations.map((d) {
                         return NavigationRailDestination(
-                          icon: Icon(d.icon),
-                          selectedIcon: Icon(d.selectedIcon, color: AppColors.primaryLight),
-                          label: Text(d.label, style: const TextStyle(fontSize: 11)),
+                          icon: Icon(d.icon, size: 20),
+                          selectedIcon: Icon(d.selectedIcon, size: 20, color: AppColors.primary),
+                          label: Text(d.label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
                         );
                       }).toList(),
                     ),
@@ -226,7 +265,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
               );
             },
           ),
-          const VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
+          const VerticalDivider(width: 0.75, thickness: 0.75, color: AppColors.divider),
 
           // Master Pane (Left 30% / min 320 DP if provided)
           if (widget.masterPane != null) ...[
@@ -234,7 +273,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
               width: 320,
               child: widget.masterPane!,
             ),
-            const VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
+            const VerticalDivider(width: 0.75, thickness: 0.75, color: AppColors.divider),
           ],
 
           // Workspace (Right 70%)
@@ -247,32 +286,35 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
 
   Widget _shortcutTag(String shortcut, String action) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.border, width: 0.5),
       ),
       child: Text(
         '$shortcut: $action',
-        style: const TextStyle(fontSize: 10, color: AppColors.textSecondary, fontFamily: 'monospace'),
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
       ),
     );
   }
 
   Widget _buildMobileDrawer(BuildContext context) {
     return Drawer(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.background,
       child: SafeArea(
-        child: Column(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 24),
           children: [
-            // Drawer Header
+            // Drawer Header Card (iOS Double-Bezel Inset)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceLight,
-                border: Border(bottom: BorderSide(color: AppColors.border)),
+              padding: const EdgeInsets.all(18),
+              margin: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border, width: 0.75),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,67 +322,82 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
                           color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
                           'DENIMAX FOLD',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.white),
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8, color: Colors.white),
                         ),
                       ),
                       const Spacer(),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: AppColors.success.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(4),
+                          color: AppColors.success.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.success.withValues(alpha: 0.4), width: 0.5),
                         ),
-                        child: const Text('Offline Ready', style: TextStyle(fontSize: 10, color: AppColors.success, fontWeight: FontWeight.bold)),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.check_circle_rounded, size: 11, color: AppColors.success),
+                            SizedBox(width: 4),
+                            Text('Offline Ready', style: TextStyle(fontSize: 10, color: AppColors.success, fontWeight: FontWeight.w600)),
+                          ],
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   const Text(
                     'Denim Washing & Garment ERP',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary, letterSpacing: -0.2),
                   ),
+                  const SizedBox(height: 2),
                   const Text(
                     'Samsung Z Fold • Knox Protected',
-                    style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                    style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                   ),
                 ],
               ),
             ),
 
-            // Modules List
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                children: [
-                  _drawerSectionHeader('OPERATIONS'),
-                  _drawerTile(context, 0, 'Production & Lots', Icons.local_laundry_service_outlined, Icons.local_laundry_service_rounded),
-                  _drawerTile(context, 1, 'Customers 360', Icons.people_outline_rounded, Icons.people_rounded),
-                  _drawerTile(context, 8, 'Floor Landscape (Drum)', Icons.precision_manufacturing_outlined, Icons.precision_manufacturing_rounded),
+            // Inset Grouped Sections (iOS Settings Architecture)
+            _buildGroupedSection(
+              title: 'OPERATIONS',
+              items: [
+                _buildDrawerRow(context, index: 0, label: 'Production & Lots', icon: Icons.local_laundry_service_rounded, iconBgColor: AppColors.primary),
+                _buildDrawerRow(context, index: 1, label: 'Customers 360', icon: Icons.people_rounded, iconBgColor: AppColors.secondary),
+                _buildDrawerRow(context, index: 8, label: 'Floor Landscape (Drum)', icon: Icons.precision_manufacturing_rounded, iconBgColor: AppColors.accent, isLast: true),
+              ],
+            ),
 
-                  const Divider(height: 16, color: AppColors.border),
-                  _drawerSectionHeader('FINANCE & KHATA'),
-                  _drawerTile(context, 2, 'Invoices & Print', Icons.receipt_long_outlined, Icons.receipt_long_rounded),
-                  _drawerTile(context, 3, 'Khata Hub (Dual Ledgers)', Icons.account_balance_wallet_outlined, Icons.account_balance_wallet_rounded),
-                  _drawerTile(context, 6, '3-Pillar Expenses', Icons.pie_chart_outline_rounded, Icons.pie_chart_rounded),
-                  _drawerTile(context, 7, 'True Profit & P&L', Icons.analytics_outlined, Icons.analytics_rounded),
+            _buildGroupedSection(
+              title: 'FINANCE & KHATA',
+              items: [
+                _buildDrawerRow(context, index: 2, label: 'Invoices & Print', icon: Icons.receipt_long_rounded, iconBgColor: AppColors.success),
+                _buildDrawerRow(context, index: 3, label: 'Khata Hub (Dual Ledgers)', icon: Icons.account_balance_wallet_rounded, iconBgColor: AppColors.warning),
+                _buildDrawerRow(context, index: 6, label: '3-Pillar Expenses', icon: Icons.pie_chart_rounded, iconBgColor: AppColors.pillarStaff),
+                _buildDrawerRow(context, index: 7, label: 'True Profit & P&L', icon: Icons.analytics_rounded, iconBgColor: AppColors.success, isLast: true),
+              ],
+            ),
 
-                  const Divider(height: 16, color: AppColors.border),
-                  _drawerSectionHeader('FACTORY RESOURCES'),
-                  _drawerTile(context, 4, 'Chemicals & Stock', Icons.science_outlined, Icons.science_rounded),
-                  _drawerTile(context, 5, 'Staff & Payroll', Icons.how_to_reg_outlined, Icons.how_to_reg_rounded),
+            _buildGroupedSection(
+              title: 'FACTORY RESOURCES',
+              items: [
+                _buildDrawerRow(context, index: 4, label: 'Chemicals & Stock', icon: Icons.science_rounded, iconBgColor: AppColors.accent),
+                _buildDrawerRow(context, index: 5, label: 'Staff & Payroll', icon: Icons.badge_rounded, iconBgColor: AppColors.pillarStaff, isLast: true),
+              ],
+            ),
 
-                  const Divider(height: 16, color: AppColors.border),
-                  _drawerSectionHeader('SYSTEM'),
-                  _drawerTile(context, 9, 'Settings & Backup', Icons.settings_outlined, Icons.settings_rounded),
-                ],
-              ),
+            _buildGroupedSection(
+              title: 'SYSTEM',
+              items: [
+                _buildDrawerRow(context, index: 9, label: 'Settings & Knox Backup', icon: Icons.settings_rounded, iconBgColor: AppColors.surfaceHighlight, isLast: true),
+              ],
             ),
           ],
         ),
@@ -348,42 +405,96 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
     );
   }
 
-  Widget _drawerSectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Text(
-        title,
-        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.textMuted, letterSpacing: 1),
-      ),
+  Widget _buildGroupedSection({
+    required String title,
+    required List<Widget> items,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(28, 14, 16, 6),
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textMuted,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border, width: 0.75),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: items,
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _drawerTile(BuildContext context, int index, String label, IconData icon, IconData selectedIcon) {
+  Widget _buildDrawerRow(
+    BuildContext context, {
+    required int index,
+    required String label,
+    required IconData icon,
+    required Color iconBgColor,
+    bool isLast = false,
+  }) {
     final isSelected = widget.selectedIndex == index;
-    return ListTile(
-      dense: true,
-      visualDensity: const VisualDensity(vertical: -1),
-      leading: Icon(
-        isSelected ? selectedIcon : icon,
-        color: isSelected ? AppColors.primaryLight : AppColors.textSecondary,
-        size: 20,
-      ),
-      title: Text(
-        label,
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-          color: isSelected ? AppColors.primaryLight : AppColors.textPrimary,
-        ),
-      ),
-      selected: isSelected,
-      selectedTileColor: AppColors.primary.withValues(alpha: 0.15),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+    return InkWell(
       onTap: () {
         Navigator.of(context).pop();
         widget.onDestinationSelected(index);
       },
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: iconBgColor,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 17),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                      letterSpacing: -0.2,
+                      color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                if (isSelected)
+                  const Icon(Icons.check_rounded, color: AppColors.primary, size: 18)
+                else
+                  const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 18),
+              ],
+            ),
+          ),
+          if (!isLast)
+            const Padding(
+              padding: EdgeInsets.only(left: 58),
+              child: Divider(height: 0.75, color: AppColors.divider),
+            ),
+        ],
+      ),
     );
   }
 }

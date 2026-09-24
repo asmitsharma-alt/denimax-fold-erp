@@ -87,26 +87,56 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
 
     return Column(
       children: [
-        // Status filter chips
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        // iOS Cupertino Segmented Control
+        Container(
+          margin: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.border, width: 0.5),
+          ),
           child: Row(
             children: statusList.map((status) {
               final isSelected = _selectedStatus == status;
-              return Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: FilterChip(
-                  label: Text(status, style: TextStyle(fontSize: 11, color: isSelected ? Colors.white : AppColors.textSecondary)),
-                  selected: isSelected,
-                  selectedColor: AppColors.primary,
-                  onSelected: (_) => setState(() => _selectedStatus = status),
+              final label = status == 'InProcess' ? 'In Wash' : status;
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () => setState(() => _selectedStatus = status),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isSelected ? AppColors.surfaceLight : Colors.transparent,
+                      borderRadius: BorderRadius.circular(8),
+                      border: isSelected ? Border.all(color: AppColors.border, width: 0.5) : null,
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.25),
+                                blurRadius: 4,
+                                offset: const Offset(0, 1),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                        color: isSelected ? Colors.white : AppColors.textSecondary,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
                 ),
               );
             }).toList(),
           ),
         ),
-        const Divider(height: 1, color: AppColors.border),
 
         // List
         Expanded(
@@ -119,22 +149,23 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                       children: [
                         Container(
                           padding: const EdgeInsets.all(18),
-                          decoration: const BoxDecoration(
-                            color: AppColors.surfaceLight,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
                             shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.border, width: 0.75),
                           ),
-                          child: const Icon(Icons.local_laundry_service_rounded, size: 44, color: AppColors.primaryLight),
+                          child: const Icon(Icons.local_laundry_service_rounded, size: 40, color: AppColors.primary),
                         ),
                         const SizedBox(height: 16),
                         const Text(
                           'No Washing Orders Active',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary, letterSpacing: -0.3),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         const Text(
                           'Receive denim fabrics, allocate across 8 specialized wash treatments, and lock rates snapshot.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                         ),
                         const SizedBox(height: 18),
                         ElevatedButton.icon(
@@ -146,39 +177,112 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                     ),
                   ),
                 )
-              : ListView.separated(
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   itemCount: orders.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.border),
                   itemBuilder: (context, index) {
                     final order = orders[index];
                     final isSelected = _selectedOrder?.id == order.id && isDualPane;
+                    final statusColor = _getStatusColor(order.status);
 
-                    return ListTile(
-                      selected: isSelected,
-                      selectedTileColor: AppColors.primary.withValues(alpha: 0.15),
-                      leading: CircleAvatar(
-                        backgroundColor: _getStatusColor(order.status).withValues(alpha: 0.2),
-                        child: Icon(Icons.inventory_2_rounded, color: _getStatusColor(order.status), size: 20),
+                    return Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppColors.surfaceLight : AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isSelected ? AppColors.primary : AppColors.border,
+                          width: isSelected ? 1.5 : 0.75,
+                        ),
                       ),
-                      title: Text(
-                        order.orderNumber,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () {
+                          setState(() => _selectedOrder = order);
+                          if (!isDualPane) {
+                            _showOrderDetailModal(context, order);
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      color: statusColor.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(9),
+                                      border: Border.all(color: statusColor.withValues(alpha: 0.3), width: 0.5),
+                                    ),
+                                    child: Icon(Icons.inventory_2_rounded, color: statusColor, size: 17),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          order.orderNumber,
+                                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.3, color: AppColors.textPrimary),
+                                        ),
+                                        Text(
+                                          dateFormat.format(DateTime.fromMillisecondsSinceEpoch(order.orderDate)),
+                                          style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: statusColor.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(color: statusColor.withValues(alpha: 0.3), width: 0.5),
+                                    ),
+                                    child: Text(
+                                      order.status == 'InProcess' ? 'In Wash' : order.status,
+                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: statusColor),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surfaceLight.withValues(alpha: 0.5),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.checkroom_rounded, size: 14, color: AppColors.textSecondary),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          order.garmentType,
+                                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      '${order.totalPieces} pcs',
+                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      subtitle: Text(
-                        '${order.garmentType} • ${order.totalPieces} pcs\n${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(order.orderDate))}',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
-                      ),
-                      trailing: Chip(
-                        label: Text(order.status, style: TextStyle(fontSize: 10, color: _getStatusColor(order.status))),
-                        backgroundColor: _getStatusColor(order.status).withValues(alpha: 0.15),
-                        padding: EdgeInsets.zero,
-                      ),
-                      onTap: () {
-                        setState(() => _selectedOrder = order);
-                        if (!isDualPane) {
-                          _showOrderDetailModal(context, order);
-                        }
-                      },
                     );
                   },
                 ),
@@ -720,12 +824,28 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) {
         return Consumer(
           builder: (context, ref, _) {
             return SizedBox(
               height: MediaQuery.of(context).size.height * 0.9,
-              child: _buildOrderDetailPane(order, ref),
+              child: Column(
+                children: [
+                  Container(
+                    margin: const EdgeInsets.only(top: 10, bottom: 6),
+                    width: 36,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: const Color(0x4DEBEBF5),
+                      borderRadius: BorderRadius.circular(2.5),
+                    ),
+                  ),
+                  Expanded(child: _buildOrderDetailPane(order, ref)),
+                ],
+              ),
             );
           },
         );

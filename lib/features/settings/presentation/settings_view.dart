@@ -739,14 +739,28 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('APP CONFIGURATION & SHOP SETTINGS', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
-            const Text('Manage factory profile, print branding, base catalog rates, and device backups.',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-            const SizedBox(height: 16),
+            const Padding(
+              padding: EdgeInsets.only(left: 4, bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Settings', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, letterSpacing: -0.5, color: AppColors.textPrimary)),
+                  SizedBox(height: 2),
+                  Text('Factory configuration, print branding & Knox backups', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                ],
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(6, 6, 6, 6),
+              child: Text(
+                'SHOP & FACTORY PROFILE',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textMuted, letterSpacing: 0.5),
+              ),
+            ),
 
             // 1. Shop & Factory Profile Card
             Card(
+              margin: const EdgeInsets.only(bottom: 16),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -754,13 +768,21 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.storefront_rounded, color: AppColors.primaryLight, size: 22),
-                        const SizedBox(width: 8),
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(Icons.storefront_rounded, color: Colors.white, size: 18),
+                        ),
+                        const SizedBox(width: 10),
                         const Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Shop & Factory Profile', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                              Text('Shop & Factory Profile', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.2)),
                               SizedBox(height: 2),
                               Text('Printed on all A4 Invoices, Delivery Challans, Gate Passes & 2" Thermal Slips',
                                   style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
@@ -822,10 +844,17 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(6, 6, 6, 6),
+              child: Text(
+                'WASH CATALOG BASE RATES',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textMuted, letterSpacing: 0.5),
+              ),
+            ),
 
             // 2. Base Rates Card
             Card(
+              margin: const EdgeInsets.only(bottom: 16),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -833,11 +862,21 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   children: [
                     Row(
                       children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: AppColors.secondary,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(Icons.local_laundry_service_rounded, color: Colors.white, size: 18),
+                        ),
+                        const SizedBox(width: 10),
                         const Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Catalog Wash Rates (Base ₹ / piece)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                              Text('Catalog Wash Rates (Base ₹ / pc)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.2)),
                               SizedBox(height: 2),
                               Text('Tap any process or click Edit to update the default rate', style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
                             ],
@@ -919,21 +958,47 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(6, 6, 6, 6),
+              child: Text(
+                'UPI PAYMENT & PERIPHERALS',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textMuted, letterSpacing: 0.5),
+              ),
+            ),
 
             // 3. Peripheral & Printing Settings
             Card(
+              margin: const EdgeInsets.only(bottom: 16),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('UPI Payment & Peripheral Configuration', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Enter your business UPI ID (VPA). Payment QR codes are generated with the exact bill amount across all 2" thermal slips and A4 invoices.',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    Row(
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: AppColors.accent,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(Icons.qr_code_2_rounded, color: Colors.white, size: 18),
+                        ),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('UPI Payment & Peripheral Setup', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.2)),
+                              SizedBox(height: 2),
+                              Text('Instant payment QR generation for thermal slips and A4 invoices', style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
+                    const Divider(height: 24),
                     const SizedBox(height: 14),
                     Row(
                       children: [
@@ -1028,10 +1093,17 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(6, 6, 6, 6),
+              child: Text(
+                'DATA BACKUP & RECOVERY (KNOX)',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textMuted, letterSpacing: 0.5),
+              ),
+            ),
 
             // 4. Data Backup & Restore Hub (Downloads Folder)
             Card(
+              margin: const EdgeInsets.only(bottom: 16),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -1039,15 +1111,23 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.backup_rounded, color: AppColors.primaryLight, size: 22),
-                        const SizedBox(width: 8),
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: AppColors.pillarStaff,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(Icons.backup_rounded, color: Colors.white, size: 18),
+                        ),
+                        const SizedBox(width: 10),
                         const Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Data Backup & Recovery Hub', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                              Text('Knox Secure Backup & Recovery', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.2)),
                               SizedBox(height: 2),
-                              Text('Saved directly to your device Downloads folder for easy access and restore',
+                              Text('Saved directly to your device Downloads folder for instant offline restore',
                                   style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
                             ],
                           ),
