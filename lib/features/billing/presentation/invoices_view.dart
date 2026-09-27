@@ -55,11 +55,11 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
                     width: 320,
                     child: _buildInvoiceList(filtered, true),
                   ),
-                  const VerticalDivider(width: 1, color: AppColors.border),
+                  VerticalDivider(width: 1, color: AppColors.border),
                   Expanded(
                     child: _selectedInvoice != null
                         ? _buildInvoiceDetailPane(_selectedInvoice!)
-                        : const Center(
+                        : Center(
                             child: Text(
                               'Select an invoice to preview PDF, print 80mm thermal slip, or log payment',
                               style: TextStyle(color: AppColors.textMuted),
@@ -132,9 +132,9 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
 
         Expanded(
           child: invoices.isEmpty
-              ? const Center(child: Text('No invoices found', style: TextStyle(color: AppColors.textMuted)))
+              ? Center(child: Text('No invoices found', style: TextStyle(color: AppColors.textMuted)))
               : ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  padding: const EdgeInsets.fromLTRB(0, 4, 0, 80),
                   itemCount: invoices.length,
                   itemBuilder: (context, index) {
                     final inv = invoices[index];
@@ -162,73 +162,72 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 32,
-                                    height: 32,
-                                    decoration: BoxDecoration(
-                                      color: statusColor.withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(9),
-                                      border: Border.all(color: statusColor.withValues(alpha: 0.3), width: 0.5),
+                              Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: statusColor.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: statusColor.withValues(alpha: 0.3), width: 0.5),
+                                ),
+                                child: Icon(Icons.receipt_long_rounded, color: statusColor, size: 18),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      inv.invoiceNumber,
+                                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, letterSpacing: -0.2, color: AppColors.textPrimary),
                                     ),
-                                    child: Icon(Icons.receipt_long_rounded, color: statusColor, size: 17),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                    const SizedBox(height: 3),
+                                    Row(
                                       children: [
-                                        Row(
-                                          children: [
-                                            Text(
-                                              inv.invoiceNumber,
-                                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, letterSpacing: -0.2, color: AppColors.textPrimary),
+                                        if (inv.challanNumber != null && inv.challanNumber!.trim().isNotEmpty) ...[
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.secondary.withValues(alpha: 0.15),
+                                              borderRadius: BorderRadius.circular(4),
+                                              border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3), width: 0.5),
                                             ),
-                                            if (inv.challanNumber != null && inv.challanNumber!.trim().isNotEmpty) ...[
-                                              const SizedBox(width: 6),
-                                              Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.secondary.withValues(alpha: 0.15),
-                                                  borderRadius: BorderRadius.circular(4),
-                                                  border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3), width: 0.5),
-                                                ),
-                                                child: Text(
-                                                  'DC: ${inv.challanNumber}',
-                                                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.secondary),
-                                                ),
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                        Text(
-                                          dateFormat.format(DateTime.fromMillisecondsSinceEpoch(inv.invoiceDate)),
-                                          style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                            child: Text(
+                                              'DC: ${inv.challanNumber}',
+                                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.secondary),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                        ],
+                                        Flexible(
+                                          child: Text(
+                                            dateFormat.format(DateTime.fromMillisecondsSinceEpoch(inv.invoiceDate)),
+                                            style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
                                       ],
                                     ),
-                                  ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
                                   Text(
                                     currencyFormat.format(inv.finalTotal),
-                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.2, color: AppColors.textPrimary),
+                                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, letterSpacing: -0.2, color: AppColors.textPrimary),
                                   ),
-                                  const SizedBox(width: 6),
-                                  const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
+                                  const SizedBox(height: 3),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                                     decoration: BoxDecoration(
                                       color: statusColor.withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(8),
+                                      borderRadius: BorderRadius.circular(6),
                                       border: Border.all(color: statusColor.withValues(alpha: 0.3), width: 0.5),
                                     ),
                                     child: Text(
@@ -238,6 +237,8 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(width: 4),
+                              Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
                             ],
                           ),
                         ),
@@ -282,11 +283,11 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.local_shipping_outlined, size: 14, color: AppColors.secondary),
+                            Icon(Icons.local_shipping_outlined, size: 14, color: AppColors.secondary),
                             const SizedBox(width: 4),
                             Text(
                               'Dispatch Challan #: ${invoice.challanNumber}',
-                              style: const TextStyle(color: AppColors.secondary, fontSize: 12, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: AppColors.secondary, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                           ],
                         ),
@@ -294,7 +295,7 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
                     ),
                   Text(
                     'Issued: ${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(invoice.invoiceDate))}',
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                   ),
                 ],
               );
@@ -357,13 +358,13 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('NET INVOICE AMOUNT', style: TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
+                    Text('NET INVOICE AMOUNT', style: TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     Text(
                       currencyFormat.format(invoice.finalTotal),
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.primaryLight),
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.primaryLight),
                     ),
-                    Text('Subtotal: ${currencyFormat.format(invoice.subtotal)}', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                    Text('Subtotal: ${currencyFormat.format(invoice.subtotal)}', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                   ],
                 ),
                 Chip(
@@ -390,10 +391,10 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('BILLED TO', style: TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
+                          Text('BILLED TO', style: TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
                           Text(customer.customerName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                           if (customer.companyName != null) Text(customer.companyName!, style: const TextStyle(fontSize: 12)),
-                          Text('Phone: ${customer.mobileNumber}', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                          Text('Phone: ${customer.mobileNumber}', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
                         ],
                       ),
                       if (customer.gstNumber != null)
@@ -410,11 +411,11 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('LOT BREAKDOWN', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryLight)),
+              Text('LOT BREAKDOWN', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryLight)),
               billedDetailsAsync.maybeWhen(
                 data: (details) => Text(
                   '${details.totalBilledPieces} pcs billed',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.secondary),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.secondary),
                 ),
                 orElse: () => const SizedBox.shrink(),
               ),
@@ -454,7 +455,7 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
                   : 'Lot ${lot.lotNumber} ($billedPcs pieces)',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            subtitle: Text(lot.preWashStatus, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            subtitle: Text(lot.preWashStatus, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           ),
         );
       }).toList(),
@@ -474,20 +475,7 @@ class _InvoicesViewState extends ConsumerState<InvoicesView> {
           builder: (context, ref, _) {
             return SizedBox(
               height: MediaQuery.of(context).size.height * 0.85,
-              child: Column(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(top: 10, bottom: 6),
-                    width: 36,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: const Color(0x4DEBEBF5),
-                      borderRadius: BorderRadius.circular(2.5),
-                    ),
-                  ),
-                  Expanded(child: _buildInvoiceDetailPane(invoice, ref)),
-                ],
-              ),
+              child: _buildInvoiceDetailPane(invoice, ref),
             );
           },
         );

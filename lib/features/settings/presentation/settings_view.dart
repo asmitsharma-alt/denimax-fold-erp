@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
 import '../../../core/constants/app_colors.dart';
 import '../../../core/security/biometrics_service.dart';
 import '../../../core/services/app_settings_service.dart';
@@ -100,7 +103,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.check_circle_rounded, color: AppColors.success, size: 28),
             SizedBox(width: 10),
@@ -111,7 +114,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'A complete database snapshot was exported directly into your Downloads folder:',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
@@ -128,7 +131,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.description_rounded, size: 16, color: AppColors.primaryLight),
+                      Icon(Icons.description_rounded, size: 16, color: AppColors.primaryLight),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -139,15 +142,15 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text('📁 Location: ${backup.filePath}', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                  Text('📁 Location: ${backup.filePath}', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
                   const SizedBox(height: 4),
                   Text('💾 Size: ${backup.formattedSize}  •  📅 ${backup.formattedDate}',
-                      style: const TextStyle(fontSize: 11, color: AppColors.primaryLight, fontWeight: FontWeight.bold)),
+                      style: TextStyle(fontSize: 11, color: AppColors.primaryLight, fontWeight: FontWeight.bold)),
                 ],
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               '💡 You can copy this file to another device, email it, or restore it anytime using the "Restore Data" button.',
               style: TextStyle(fontSize: 11, color: AppColors.textMuted),
             ),
@@ -173,7 +176,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 28),
             SizedBox(width: 10),
@@ -200,15 +203,15 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Selected File: ${backup.fileName}',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primaryLight)),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primaryLight)),
                   const SizedBox(height: 4),
-                  Text('Backup Date: ${backup.formattedDate}', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                  Text('Backup Size: ${backup.formattedSize}', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                  Text('Backup Date: ${backup.formattedDate}', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                  Text('Backup Size: ${backup.formattedSize}', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
                 ],
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               '⚠️ This action will replace your active database with the backup data. A safety snapshot of your current database will be saved before restoring.',
               style: TextStyle(fontSize: 11, color: AppColors.warning),
             ),
@@ -268,7 +271,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           builder: (ctx) => AlertDialog(
             backgroundColor: AppColors.surface,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            title: const Row(
+            title: Row(
               children: [
                 Icon(Icons.check_circle_rounded, color: AppColors.success, size: 28),
                 SizedBox(width: 10),
@@ -302,6 +305,112 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     }
   }
 
+  Future<void> _pickAndRestoreFile() async {
+    try {
+      await BackupRestoreService.requestStoragePermissions();
+
+      final result = await FilePicker.pickFiles(
+        type: FileType.any,
+        dialogTitle: 'Select DENIMAX Backup File (.denimax, .sqlite, .db)',
+      );
+
+      if (result.isEmpty) {
+        return; // User cancelled
+      }
+
+      final picked = result.first;
+      File? file;
+
+      if (picked.path != null && picked.path!.isNotEmpty) {
+        file = File(picked.path!);
+      } else {
+        // Fallback for SAF streams providing data via xFile
+        final bytes = await picked.xFile.readAsBytes();
+        final tempDir = await getTemporaryDirectory();
+        final tempFile = File(p.join(tempDir.path, picked.name));
+        await tempFile.writeAsBytes(bytes);
+        file = tempFile;
+      }
+
+      if (!await file.exists()) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('Could not open the selected file. Please try again.'),
+              backgroundColor: AppColors.error,
+            ),
+          );
+        }
+        return;
+      }
+
+      // Validate SQLite database header integrity
+      final isValid = await BackupRestoreService.isValidDatabaseFile(file);
+      if (!isValid) {
+        if (mounted) {
+          showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              backgroundColor: AppColors.surface,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: Row(
+                children: [
+                  Icon(Icons.error_outline_rounded, color: AppColors.error, size: 26),
+                  const SizedBox(width: 8),
+                  const Text('Invalid Backup File', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'The selected file "${picked.name}" is not a valid DENIMAX database backup.',
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Please select a valid .denimax, .sqlite, or .db backup file created by DENIMAX Fold ERP.',
+                    style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('OK'),
+                ),
+              ],
+            ),
+          );
+        }
+        return;
+      }
+
+      final stat = await file.stat();
+      final backupInfo = BackupFileInfo(
+        file: file,
+        fileName: picked.name,
+        filePath: file.path,
+        fileSizeBytes: stat.size,
+        modifiedAt: stat.modified,
+      );
+
+      if (mounted) {
+        await _confirmAndRestoreBackup(backupInfo);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error selecting backup file: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _restoreCustomPathDialog() async {
     final pathCtrl = TextEditingController();
     await showDialog(
@@ -309,7 +418,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.folder_open_rounded, color: AppColors.primaryLight),
             SizedBox(width: 8),
@@ -320,7 +429,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Enter the full absolute path of a .denimax, .sqlite, or .db backup file to restore:',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
@@ -350,7 +459,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               if (!await file.exists()) {
                 if (ctx.mounted) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('File does not exist at specified path'), backgroundColor: AppColors.error),
+                    SnackBar(content: Text('File does not exist at specified path'), backgroundColor: AppColors.error),
                   );
                 }
                 return;
@@ -386,7 +495,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.storefront_rounded, color: AppColors.primaryLight),
             SizedBox(width: 8),
@@ -398,7 +507,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'These details are dynamically printed on all A4 Invoices, Delivery Challans, Gate Passes, and 2" Thermal Slips.',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
@@ -452,7 +561,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               final newPhones = phonesCtrl.text.trim();
               if (newName.isEmpty) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                  const SnackBar(content: Text('Shop Name cannot be empty'), backgroundColor: AppColors.error),
+                  SnackBar(content: Text('Shop Name cannot be empty'), backgroundColor: AppColors.error),
                 );
                 return;
               }
@@ -470,7 +579,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               if (ctx.mounted) Navigator.pop(ctx);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text('✅ Shop details updated and synced across all prints!'),
                     backgroundColor: AppColors.success,
                   ),
@@ -513,7 +622,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.qr_code_2_rounded, color: AppColors.primaryLight),
             SizedBox(width: 8),
@@ -524,7 +633,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Enter your Virtual Payment Address (UPI ID) for QR codes on 2" thermal receipts and A4 invoices:',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
@@ -592,7 +701,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   ),
                   child: Text(
                     process.processCode,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                       color: AppColors.primaryLight,
@@ -603,7 +712,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 Expanded(
                   child: Text(
                     process.processName,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -613,7 +722,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Set the default base rate charged per piece for this washing treatment. New lot intakes will automatically use this rate.',
                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
@@ -626,9 +735,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                     labelText: 'Catalog Base Rate (₹ / piece)',
                     hintText: 'e.g. 25 or 28.50',
                     prefixText: '₹ ',
-                    prefixStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primaryLight),
+                    prefixStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primaryLight),
                     suffixText: '/ pc',
-                    suffixStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                    suffixStyle: TextStyle(color: AppColors.textMuted, fontSize: 13),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     errorText: errorText,
                   ),
@@ -688,14 +797,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.restart_alt_rounded, color: AppColors.warning),
             SizedBox(width: 8),
             Text('Reset Catalog Rates', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ],
         ),
-        content: const Text(
+        content: Text(
           'Are you sure you want to reset all 8 wash processes to standard factory default rates (e.g. DX: ₹25, DX2: ₹5, ICE: ₹5)?',
           style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
@@ -717,7 +826,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       await ref.read(productionNotifierProvider).resetProcessRatesToDefaults();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('✅ Catalog wash rates reset to factory defaults'),
             backgroundColor: AppColors.success,
           ),
@@ -739,7 +848,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(left: 4, bottom: 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -750,7 +859,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 ],
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(6, 6, 6, 6),
               child: Text(
                 'SHOP & FACTORY PROFILE',
@@ -778,7 +887,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           child: const Icon(Icons.storefront_rounded, color: Colors.white, size: 18),
                         ),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -844,7 +953,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 ),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(6, 6, 6, 6),
               child: Text(
                 'WASH CATALOG BASE RATES',
@@ -872,7 +981,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           child: const Icon(Icons.local_laundry_service_rounded, color: Colors.white, size: 18),
                         ),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -884,15 +993,15 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                         ),
                         TextButton.icon(
                           onPressed: _confirmResetRates,
-                          icon: const Icon(Icons.restart_alt_rounded, size: 16, color: AppColors.warning),
-                          label: const Text('Reset Defaults', style: TextStyle(color: AppColors.warning, fontSize: 12)),
+                          icon: Icon(Icons.restart_alt_rounded, size: 16, color: AppColors.warning),
+                          label: Text('Reset Defaults', style: TextStyle(color: AppColors.warning, fontSize: 12)),
                         ),
                       ],
                     ),
                     const Divider(height: 24),
                     processesAsync.when(
                       loading: () => const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
-                      error: (err, _) => Text('Error loading processes: $err', style: const TextStyle(color: AppColors.error)),
+                      error: (err, _) => Text('Error loading processes: $err', style: TextStyle(color: AppColors.error)),
                       data: (processes) {
                         return ListView.separated(
                           shrinkWrap: true,
@@ -912,13 +1021,13 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                 ),
                                 child: Text(
                                   p.processCode,
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primaryLight),
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primaryLight),
                                 ),
                               ),
                               title: Text(p.processName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                               subtitle: Text(
                                 'Code: ${p.processCode}',
-                                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                               ),
                               trailing: InkWell(
                                 onTap: () => _showEditRateDialog(p),
@@ -942,9 +1051,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                         ),
                                       ),
                                       const SizedBox(width: 4),
-                                      const Text('/ pc', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                                      Text('/ pc', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
                                       const SizedBox(width: 6),
-                                      const Icon(Icons.edit_rounded, size: 14, color: AppColors.textSecondary),
+                                      Icon(Icons.edit_rounded, size: 14, color: AppColors.textSecondary),
                                     ],
                                   ),
                                 ),
@@ -958,7 +1067,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 ),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(6, 6, 6, 6),
               child: Text(
                 'UPI PAYMENT & PERIPHERALS',
@@ -986,7 +1095,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           child: const Icon(Icons.qr_code_2_rounded, color: Colors.white, size: 18),
                         ),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -1011,7 +1120,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                               hintText: 'e.g. 6205819401@upi or firm@okicici',
                               prefixIcon: const Icon(Icons.qr_code_2_rounded, color: Color(0xFF64B5F6)),
                               suffixIcon: IconButton(
-                                icon: const Icon(Icons.edit_rounded, size: 20, color: AppColors.primaryLight),
+                                icon: Icon(Icons.edit_rounded, size: 20, color: AppColors.primaryLight),
                                 tooltip: 'Edit in Popup Dialog',
                                 onPressed: _showEditUpiDialog,
                               ),
@@ -1074,7 +1183,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                     const Divider(height: 24),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.fingerprint_rounded, color: AppColors.primaryLight),
+                      leading: Icon(Icons.fingerprint_rounded, color: AppColors.primaryLight),
                       title: const Text('Samsung Knox & Android Biometrics (NFR 6.2)'),
                       subtitle: const Text('Require fingerprint / PIN before viewing Khata ledger balances'),
                       trailing: Switch(
@@ -1093,7 +1202,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 ),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(6, 6, 6, 6),
               child: Text(
                 'DATA BACKUP & RECOVERY (KNOX)',
@@ -1121,7 +1230,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           child: const Icon(Icons.backup_rounded, color: Colors.white, size: 18),
                         ),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -1151,9 +1260,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.folder_special_rounded, color: AppColors.secondary, size: 24),
+                          Icon(Icons.folder_special_rounded, color: AppColors.secondary, size: 24),
                           const SizedBox(width: 10),
-                          const Expanded(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -1172,7 +1281,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                             ),
                             child: Text(
                               '${_availableBackups.length} Backups',
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primaryLight),
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primaryLight),
                             ),
                           ),
                         ],
@@ -1195,29 +1304,45 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                                 : const Icon(Icons.download_rounded, size: 18),
                             label: Text(
-                              _creatingBackup ? 'Creating Snapshot...' : 'Backup Now (Save in Downloads)',
+                              _creatingBackup ? 'Creating...' : 'Backup Now',
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                             ),
                           ),
                         ),
                         const SizedBox(width: 10),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            onPressed: _pickAndRestoreFile,
+                            icon: const Icon(Icons.folder_open_rounded, size: 18),
+                            label: const Text(
+                              'Select File to Restore',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                            ),
                           ),
-                          onPressed: _restoreCustomPathDialog,
-                          icon: const Icon(Icons.file_open_outlined, size: 16),
-                          label: const Text('Custom File', style: TextStyle(fontSize: 12)),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                        onPressed: _restoreCustomPathDialog,
+                        icon: const Icon(Icons.edit_note_rounded, size: 14),
+                        label: const Text('Or enter file path manually', style: TextStyle(fontSize: 11)),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
 
                     // Backups List
                     const Text('Available Backups in Downloads Folder:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                     const SizedBox(height: 4),
-                    const Text('Tap "Restore Data" on any backup to instantly restore your orders, customers, and inventory:',
+                    Text('Tap "Restore Data" on any backup to instantly restore your orders, customers, and inventory:',
                         style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
                     const SizedBox(height: 10),
 
@@ -1234,18 +1359,33 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                         ),
                         child: Column(
                           children: [
-                            const Icon(Icons.cloud_off_rounded, size: 36, color: AppColors.textMuted),
+                            Icon(Icons.cloud_off_rounded, size: 36, color: AppColors.textMuted),
                             const SizedBox(height: 8),
                             const Text('No Backups Found in Downloads Folder', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                             const SizedBox(height: 4),
-                            const Text('Tap "Backup Now" above to save your first complete database snapshot into Downloads.',
+                            Text('Tap "Backup Now" above to save your first snapshot, or select an existing backup file to restore.',
                                 textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                            const SizedBox(height: 12),
-                            ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-                              onPressed: _createBackupNow,
-                              icon: const Icon(Icons.download_rounded, size: 16),
-                              label: const Text('Create First Backup'),
+                            const SizedBox(height: 14),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              alignment: WrapAlignment.center,
+                              children: [
+                                ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+                                  onPressed: _createBackupNow,
+                                  icon: const Icon(Icons.download_rounded, size: 16),
+                                  label: const Text('Create First Backup'),
+                                ),
+                                OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    side: BorderSide(color: AppColors.primaryLight),
+                                  ),
+                                  onPressed: _pickAndRestoreFile,
+                                  icon: Icon(Icons.folder_open_rounded, size: 16, color: AppColors.primaryLight),
+                                  label: Text('Select File to Restore', style: TextStyle(color: AppColors.primaryLight)),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -1315,7 +1455,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                       const SizedBox(height: 3),
                                       Text(
                                         '📅 ${backup.formattedDate}   •   💾 ${backup.formattedSize}',
-                                        style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                        style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                                       ),
                                     ],
                                   ),
@@ -1364,11 +1504,11 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+              Text(label, style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
               const SizedBox(height: 2),
               Text(
                 value,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
               ),
             ],
           ),

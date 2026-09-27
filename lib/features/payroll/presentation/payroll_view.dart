@@ -33,35 +33,90 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(48),
-        child: Container(
-          color: AppColors.surface,
-          child: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelColor: AppColors.pillarStaff,
-            unselectedLabelColor: AppColors.textSecondary,
-            indicatorColor: AppColors.pillarStaff,
-            tabs: const [
-              Tab(icon: Icon(Icons.how_to_reg_rounded, size: 18), text: 'Daily Attendance Grid'),
-              Tab(icon: Icon(Icons.people_alt_rounded, size: 18), text: 'Staff Directory & Wage Models'),
-              Tab(icon: Icon(Icons.request_quote_rounded, size: 18), text: 'Monthly Salary Settlement'),
+  int _tabIndex = 0;
+
+  Widget _buildSegmentButton(int index, String label, IconData icon) {
+    final isSelected = _tabIndex == index;
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _tabIndex = index),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.surfaceLight : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            border: isSelected ? Border.all(color: AppColors.border, width: 0.5) : null,
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.25),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ]
+                : null,
+          ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 15,
+                color: isSelected ? AppColors.pillarStaff : AppColors.textSecondary,
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    letterSpacing: -0.2,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Column(
         children: [
-          _buildAttendanceGridTab(),
-          _buildStaffDirectoryTab(),
-          _buildSalarySettlementTab(),
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.border, width: 0.5),
+            ),
+            child: Row(
+              children: [
+                _buildSegmentButton(0, 'Attendance', Icons.how_to_reg_rounded),
+                _buildSegmentButton(1, 'Directory', Icons.people_alt_rounded),
+                _buildSegmentButton(2, 'Settlement', Icons.request_quote_rounded),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _tabIndex == 0
+                ? _buildAttendanceGridTab()
+                : _tabIndex == 1
+                    ? _buildStaffDirectoryTab()
+                    : _buildSalarySettlementTab(),
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -107,7 +162,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                   ),
                   if (isCompact)
                     IconButton(
-                      icon: const Icon(Icons.calendar_month_rounded, color: AppColors.pillarStaff),
+                      icon: Icon(Icons.calendar_month_rounded, color: AppColors.pillarStaff),
                       onPressed: () async {
                         final picked = await showDatePicker(
                           context: context,
@@ -147,7 +202,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
             error: (e, _) => Center(child: Text('Error: $e')),
             data: (staffList) {
               if (staffList.isEmpty) {
-                return const Center(child: Text('No staff members registered', style: TextStyle(color: AppColors.textMuted)));
+                return Center(child: Text('No staff members registered', style: TextStyle(color: AppColors.textMuted)));
               }
 
               // Filter staff list: DO NOT SHOW staff before their joining date!
@@ -166,7 +221,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.person_off_outlined, size: 48, color: AppColors.textMuted),
+                        Icon(Icons.person_off_outlined, size: 48, color: AppColors.textMuted),
                         const SizedBox(height: 12),
                         Text(
                           'No staff members active on ${dateFormat.format(_selectedDate)}',
@@ -174,7 +229,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Registered factory staff members joined after this date.',
                           style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                           textAlign: TextAlign.center,
@@ -249,7 +304,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                                       const SizedBox(height: 2),
                                       Text(
                                         '${s.designation} • ${s.salaryType}${s.joiningDate != null ? " • Joined ${DateFormat("dd MMM yy").format(DateTime.fromMillisecondsSinceEpoch(s.joiningDate!))}" : ""}',
-                                        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                        style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ],
@@ -273,11 +328,11 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
+                                Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
                               ],
                             ),
                             const SizedBox(height: 10),
-                            const Divider(height: 1, color: AppColors.border),
+                            Divider(height: 1, color: AppColors.border),
                             const SizedBox(height: 10),
 
                             // Single-select radio attendance choices
@@ -358,7 +413,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
       error: (e, _) => Center(child: Text('Error: $e')),
       data: (staffList) {
         if (staffList.isEmpty) {
-          return const Center(child: Text('No staff members registered', style: TextStyle(color: AppColors.textMuted)));
+          return Center(child: Text('No staff members registered', style: TextStyle(color: AppColors.textMuted)));
         }
 
         return ListView.separated(
@@ -388,7 +443,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                 ),
                 subtitle: Text(
                   '${s.designation} • Mob: ${s.mobileNumber}\nJoined: ${s.joiningDate != null ? dateFormat.format(DateTime.fromMillisecondsSinceEpoch(s.joiningDate!)) : "N/A"}',
-                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                 ),
                 trailing: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -397,7 +452,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                     Text(currencyFormat.format(s.baseSalaryRate), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                     Text(
                       s.salaryType == 'Monthly' ? '/ month' : s.salaryType == 'Daily' ? '/ day' : '/ garment piece',
-                      style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+                      style: TextStyle(fontSize: 10, color: AppColors.textMuted),
                     ),
                   ],
                 ),
@@ -442,7 +497,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text('No approved salary records for this month', style: TextStyle(color: AppColors.textMuted)),
+                      Text('No approved salary records for this month', style: TextStyle(color: AppColors.textMuted)),
                       const SizedBox(height: 12),
                       ElevatedButton(
                         onPressed: () => _showApproveSalaryModal(context),
@@ -468,7 +523,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                       title: Text(staff?.fullName ?? 'Employee', style: const TextStyle(fontWeight: FontWeight.bold)),
                       subtitle: Text(
                         'Gross: ${currencyFormat.format(rec.calculatedGross)} | Deductions: ${currencyFormat.format(rec.deductions)}\nNet Payable: ${currencyFormat.format(rec.netPayable)} | Paid: ${currencyFormat.format(rec.paidAmount)}',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                        style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                       ),
                       trailing: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -486,7 +541,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                             TextButton(
                               style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(50, 24)),
                               onPressed: () => _showDisburseModal(context, rec),
-                              child: const Text('Disburse', style: TextStyle(fontSize: 11, color: AppColors.pillarStaff)),
+                              child: Text('Disburse', style: TextStyle(fontSize: 11, color: AppColors.pillarStaff)),
                             ),
                         ],
                       ),
@@ -575,9 +630,9 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Text('Date of Joining *', style: TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
+                                      Text('Date of Joining *', style: TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
                                       const SizedBox(height: 2),
-                                      Text(DateFormat('dd MMMM yyyy').format(joiningDate), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryLight)),
+                                      Text(DateFormat('dd MMMM yyyy').format(joiningDate), style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryLight)),
                                     ],
                                   ),
                                   ElevatedButton.icon(
@@ -626,7 +681,7 @@ class _PayrollViewState extends ConsumerState<PayrollView> with SingleTickerProv
                         if (ctx.mounted) Navigator.of(ctx).pop();
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Staff member profile saved'), backgroundColor: AppColors.success),
+                            SnackBar(content: Text('Staff member profile saved'), backgroundColor: AppColors.success),
                           );
                         }
                       },
@@ -932,12 +987,12 @@ class _StaffAttendanceCalendarSheetState extends ConsumerState<_StaffAttendanceC
                     const SizedBox(height: 2),
                     Text(
                       '${widget.staff.designation} • ${widget.staff.salaryType} (${NumberFormat.currency(locale: "en_IN", symbol: "₹ ", decimalDigits: 0).format(widget.staff.baseSalaryRate)})',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                     if (joinDate != null)
                       Text(
                         'Joined: ${DateFormat("dd MMMM yyyy").format(joinDate)}',
-                        style: const TextStyle(fontSize: 11, color: AppColors.primaryLight, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 11, color: AppColors.primaryLight, fontWeight: FontWeight.w600),
                       ),
                   ],
                 ),
@@ -949,7 +1004,7 @@ class _StaffAttendanceCalendarSheetState extends ConsumerState<_StaffAttendanceC
             ],
           ),
           const SizedBox(height: 10),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           const SizedBox(height: 8),
 
           // Month Navigator
@@ -969,7 +1024,7 @@ class _StaffAttendanceCalendarSheetState extends ConsumerState<_StaffAttendanceC
               ),
               Row(
                 children: [
-                  const Icon(Icons.calendar_month_rounded, size: 16, color: AppColors.pillarStaff),
+                  Icon(Icons.calendar_month_rounded, size: 16, color: AppColors.pillarStaff),
                   const SizedBox(width: 6),
                   Text(
                     DateFormat('MMMM yyyy').format(_calendarMonth),
@@ -1154,14 +1209,14 @@ class _StaffAttendanceCalendarSheetState extends ConsumerState<_StaffAttendanceC
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               'MONTHLY ATTENDANCE SUMMARY',
                               style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
                             ),
                             if (totalActiveDays > 0)
                               Text(
                                 '${((presentCount + 0.5 * halfDayCount + leaveCount) / totalActiveDays * 100).toStringAsFixed(0)}% Attendance',
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryLight),
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryLight),
                               ),
                           ],
                         ),
@@ -1181,7 +1236,7 @@ class _StaffAttendanceCalendarSheetState extends ConsumerState<_StaffAttendanceC
                             padding: const EdgeInsets.only(top: 8),
                             child: Text(
                               '* Days before ${DateFormat("dd MMM yyyy").format(joinDate)} are pre-joining and excluded.',
-                              style: const TextStyle(fontSize: 10, color: AppColors.textMuted, fontStyle: FontStyle.italic),
+                              style: TextStyle(fontSize: 10, color: AppColors.textMuted, fontStyle: FontStyle.italic),
                             ),
                           ),
                       ],
@@ -1205,7 +1260,7 @@ class _StaffAttendanceCalendarSheetState extends ConsumerState<_StaffAttendanceC
         ),
         Text(
           label,
-          style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -1230,7 +1285,7 @@ class _StaffAttendanceCalendarSheetState extends ConsumerState<_StaffAttendanceC
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
-              Text(staff.fullName, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text(staff.fullName, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,

@@ -33,10 +33,10 @@ class _FloorLandscapeViewState extends ConsumerState<FloorLandscapeView> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(color: AppColors.floorAccent.withOpacity(0.2), shape: BoxShape.circle),
-                      child: const Icon(Icons.precision_manufacturing_rounded, color: AppColors.floorAccent, size: 24),
+                      child: Icon(Icons.precision_manufacturing_rounded, color: AppColors.floorAccent, size: 24),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -58,7 +58,7 @@ class _FloorLandscapeViewState extends ConsumerState<FloorLandscapeView> {
                     );
                     if (sig != null && context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Washing Master inspection sign-off logged!'), backgroundColor: AppColors.success),
+                        SnackBar(content: Text('Washing Master inspection sign-off logged!'), backgroundColor: AppColors.success),
                       );
                     }
                   },
@@ -96,7 +96,7 @@ class _FloorLandscapeViewState extends ConsumerState<FloorLandscapeView> {
                 error: (e, _) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.white))),
                 data: (orders) {
                   if (orders.isEmpty) {
-                    return const Center(
+                    return Center(
                       child: Text(
                         'All wash drums idle. No orders currently in process.\nCreate intake to load drums.',
                         textAlign: TextAlign.center,
@@ -155,7 +155,7 @@ class _FloorLandscapeViewState extends ConsumerState<FloorLandscapeView> {
                   Text(order.orderNumber, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white)),
                 ],
               ),
-              const Icon(Icons.sync_rounded, color: AppColors.floorAccent, size: 20),
+              Icon(Icons.sync_rounded, color: AppColors.floorAccent, size: 20),
             ],
           ),
 
@@ -169,13 +169,13 @@ class _FloorLandscapeViewState extends ConsumerState<FloorLandscapeView> {
                 children: [
                   Text('${order.totalPieces} Pieces (${order.garmentType})', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white)),
                   const SizedBox(height: 2),
-                  Text(lotNumbers, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                  Text(lotNumbers, style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                   if (order.specialInstructions != null && order.specialInstructions!.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         'Note: ${order.specialInstructions}',
-                        style: const TextStyle(color: AppColors.warning, fontSize: 11),
+                        style: TextStyle(color: AppColors.warning, fontSize: 11),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

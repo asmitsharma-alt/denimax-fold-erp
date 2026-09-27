@@ -143,10 +143,10 @@ class BackupRestoreService {
         for (final entry in entries) {
           if (entry is File) {
             final name = p.basename(entry.path);
-            final isBackup = (name.startsWith('DENIMAX_Backup_') ||
-                    name.startsWith('DENIMAX_ERP_') ||
-                    name.startsWith('denimax_backup_')) &&
-                (name.endsWith('.denimax') || name.endsWith('.sqlite') || name.endsWith('.db'));
+            final lower = name.toLowerCase();
+            final isBackup = lower.endsWith('.denimax') ||
+                (lower.contains('denimax') && (lower.endsWith('.sqlite') || lower.endsWith('.db'))) ||
+                lower.startsWith('denimax_');
 
             if (isBackup && !seenPaths.contains(entry.path)) {
               seenPaths.add(entry.path);
@@ -167,6 +167,34 @@ class BackupRestoreService {
     // Sort newest modified first
     result.sort((a, b) => b.modifiedAt.compareTo(a.modifiedAt));
     return result;
+  }
+
+  /// Validates whether a file is a valid SQLite / DENIMAX database backup.
+  /// Checks for the SQLite standard 16-byte magic header: "SQLite format 3\0".
+  static Future<bool> isValidDatabaseFile(File file) async {
+    try {
+      if (!await file.exists()) return false;
+      final length = await file.length();
+      if (length < 16) return false;
+
+      final raf = await file.open(mode: FileMode.read);
+      final header = await raf.read(16);
+      await raf.close();
+
+      if (header.length < 16) return false;
+
+      // "SQLite format 3\0"
+      const magic = [
+        0x53, 0x51, 0x4C, 0x69, 0x74, 0x65, 0x20, 0x66,
+        0x6F, 0x72, 0x6D, 0x61, 0x74, 0x20, 0x33, 0x00,
+      ];
+      for (int i = 0; i < 16; i++) {
+        if (header[i] != magic[i]) return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Restores the database from a backup file with automatic safety backup preservation.

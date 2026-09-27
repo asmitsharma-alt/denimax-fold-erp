@@ -29,39 +29,93 @@ class _InventoryViewState extends ConsumerState<InventoryView> with SingleTicker
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(48),
-        child: Container(
-          color: AppColors.surface,
-          child: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelColor: AppColors.pillarMaterials,
-            unselectedLabelColor: AppColors.textSecondary,
-            indicatorColor: AppColors.pillarMaterials,
-            tabs: const [
-              Tab(icon: Icon(Icons.science_rounded, size: 18), text: 'Chemical & Raw Material Stocks'),
-              Tab(icon: Icon(Icons.history_rounded, size: 18), text: 'Lot Chemical Consumption Log'),
+  int _tabIndex = 0;
+
+  Widget _buildSegmentButton(int index, String label, IconData icon) {
+    final isSelected = _tabIndex == index;
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _tabIndex = index),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.surfaceLight : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            border: isSelected ? Border.all(color: AppColors.border, width: 0.5) : null,
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.25),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ]
+                : null,
+          ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 15,
+                color: isSelected ? AppColors.pillarMaterials : AppColors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    letterSpacing: -0.2,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Column(
         children: [
-          _buildMaterialsStockTab(),
-          _buildConsumptionLogTab(),
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.border, width: 0.5),
+            ),
+            child: Row(
+              children: [
+                _buildSegmentButton(0, 'Chemical Stock', Icons.science_rounded),
+                _buildSegmentButton(1, 'Consumption Log', Icons.history_rounded),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _tabIndex == 0
+                ? _buildMaterialsStockTab()
+                : _buildConsumptionLogTab(),
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.pillarMaterials,
         onPressed: () {
-          if (_tabController.index == 0) {
+          if (_tabIndex == 0) {
             _showPurchaseModal(context);
           } else {
             _showConsumptionModal(context);
@@ -125,12 +179,12 @@ class _InventoryViewState extends ConsumerState<InventoryView> with SingleTicker
                       ),
                     ),
                     if (isLowStock)
-                      const Text(
+                      Text(
                         'LOW STOCK ALERT',
                         style: TextStyle(color: AppColors.error, fontSize: 10, fontWeight: FontWeight.bold),
                       )
                     else
-                      const Text('In Stock', style: TextStyle(color: AppColors.success, fontSize: 10)),
+                      Text('In Stock', style: TextStyle(color: AppColors.success, fontSize: 10)),
                   ],
                 ),
               ),
@@ -150,7 +204,7 @@ class _InventoryViewState extends ConsumerState<InventoryView> with SingleTicker
       error: (e, _) => Center(child: Text('Error: $e')),
       data: (logs) {
         if (logs.isEmpty) {
-          return const Center(
+          return Center(
             child: Text(
               'No chemical consumption logged yet.\nLog consumed chemicals to match expense directly to washed lots!',
               textAlign: TextAlign.center,
@@ -171,14 +225,14 @@ class _InventoryViewState extends ConsumerState<InventoryView> with SingleTicker
 
             return Card(
               child: ListTile(
-                leading: const CircleAvatar(
+                leading: CircleAvatar(
                   backgroundColor: AppColors.surfaceLight,
                   child: Icon(Icons.water_drop_rounded, color: AppColors.pillarMaterials),
                 ),
                 title: Text(mat?.materialName ?? 'Raw Material', style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text(
                   '${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(log.consumptionDate))}\n${log.lotId != null ? "Matched to Lot #${log.lotId}" : "General Wash Batch"}',
-                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                 ),
                 trailing: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -190,7 +244,7 @@ class _InventoryViewState extends ConsumerState<InventoryView> with SingleTicker
                     ),
                     Text(
                       'Cost: ${currencyFormat.format(log.calculatedCost)}',
-                      style: const TextStyle(fontSize: 11, color: AppColors.pillarMaterials, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 11, color: AppColors.pillarMaterials, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -210,7 +264,7 @@ class _InventoryViewState extends ConsumerState<InventoryView> with SingleTicker
 
     if (vendors.isEmpty || materials.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please create at least 1 vendor and 1 raw material first!'), backgroundColor: AppColors.warning),
+        SnackBar(content: Text('Please create at least 1 vendor and 1 raw material first!'), backgroundColor: AppColors.warning),
       );
       return;
     }
@@ -290,7 +344,7 @@ class _InventoryViewState extends ConsumerState<InventoryView> with SingleTicker
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 const Text('Total Bill Amount:'),
-                                Text(currencyFormat.format(total), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.primaryLight)),
+                                Text(currencyFormat.format(total), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.primaryLight)),
                               ],
                             ),
                           ),

@@ -57,11 +57,11 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
                     width: 320,
                     child: _buildCustomerList(filtered, true),
                   ),
-                  const VerticalDivider(width: 1, color: AppColors.border),
+                  VerticalDivider(width: 1, color: AppColors.border),
                   Expanded(
                     child: _selectedCustomer != null
                         ? _buildCustomer360Profile(_selectedCustomer!)
-                        : const Center(
+                        : Center(
                             child: Text(
                               'Select a customer from the left to view 360° Profile & Khata',
                               style: TextStyle(color: AppColors.textMuted),
@@ -91,7 +91,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
           child: TextField(
             decoration: InputDecoration(
               hintText: 'Search by client, firm, phone...',
-              prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+              prefixIcon: Icon(Icons.search, size: 20, color: AppColors.textSecondary),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear, size: 18),
@@ -104,7 +104,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
         ),
         Expanded(
           child: customers.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text('No customers found', style: TextStyle(color: AppColors.textMuted)),
                 )
               : ListView.builder(
@@ -158,22 +158,22 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
                                   children: [
                                     Text(
                                       c.customerName,
-                                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.3, color: AppColors.textPrimary),
+                                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.3, color: AppColors.textPrimary),
                                     ),
                                     const SizedBox(height: 2),
                                     if (c.companyName != null && c.companyName!.isNotEmpty)
                                       Text(
                                         c.companyName!,
-                                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
                                       ),
                                     Text(
                                       c.mobileNumber,
-                                      style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                      style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                                     ),
                                   ],
                                 ),
                               ),
-                              const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
+                              Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
                             ],
                           ),
                         ),
@@ -215,10 +215,10 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
                         Text(customer.customerName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis),
                         Text(
                           '${customer.customerCode} ${customer.companyName != null ? "• ${customer.companyName}" : ""}',
-                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                           overflow: TextOverflow.ellipsis,
                         ),
-                        Text('Mobile: ${customer.mobileNumber}', style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                        Text('Mobile: ${customer.mobileNumber}', style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
                       ],
                     ),
                   ),
@@ -255,7 +255,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
           ),
 
           // Tabs
-          const Material(
+          Material(
             color: AppColors.surface,
             child: TabBar(
               isScrollable: true,
@@ -313,7 +313,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('NET KHATA BALANCE DUE', style: TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
+                      Text('NET KHATA BALANCE DUE', style: TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       Text(
                         currencyFormat.format(currentBalance),
@@ -325,7 +325,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
                       ),
                       Text(
                         currentBalance > 0 ? 'Customer owes factory' : 'Balance cleared / In advance',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                        style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                       ),
                     ],
                   ),
@@ -341,7 +341,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
             // Transactions list
             Expanded(
               child: txs.isEmpty
-                  ? const Center(child: Text('No transactions recorded yet', style: TextStyle(color: AppColors.textMuted)))
+                  ? Center(child: Text('No transactions recorded yet', style: TextStyle(color: AppColors.textMuted)))
                   : ListView.builder(
                       itemCount: txs.length,
                       itemBuilder: (context, index) {
@@ -363,7 +363,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
                           ),
                           subtitle: Text(
                             '${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(tx.transactionDate))}\n${tx.notes ?? ""}',
-                            style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                            style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                           ),
                           trailing: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
@@ -379,7 +379,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
                               ),
                               Text(
                                 'Bal: ${currencyFormat.format(tx.balanceAfter)}',
-                                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                               ),
                             ],
                           ),
@@ -404,7 +404,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
         final clientOrders = orders.where((o) => o.customerId == customer.id).toList();
 
         if (clientOrders.isEmpty) {
-          return const Center(child: Text('No active orders for this client', style: TextStyle(color: AppColors.textMuted)));
+          return Center(child: Text('No active orders for this client', style: TextStyle(color: AppColors.textMuted)));
         }
 
         return ListView.builder(
@@ -438,7 +438,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
       error: (err, st) => Center(child: Text('Error: $err')),
       data: (invoices) {
         if (invoices.isEmpty) {
-          return const Center(child: Text('No invoices generated yet', style: TextStyle(color: AppColors.textMuted)));
+          return Center(child: Text('No invoices generated yet', style: TextStyle(color: AppColors.textMuted)));
         }
 
         return ListView.builder(
@@ -499,7 +499,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
         children: [
           SizedBox(
             width: 160,
-            child: Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            child: Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
           ),
           Expanded(
             child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
@@ -522,20 +522,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
           builder: (sheetCtx, modalRef, _) {
             return SizedBox(
               height: MediaQuery.of(context).size.height * 0.85,
-              child: Column(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(top: 10, bottom: 6),
-                    width: 36,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: const Color(0x4DEBEBF5),
-                      borderRadius: BorderRadius.circular(2.5),
-                    ),
-                  ),
-                  Expanded(child: _buildCustomer360Profile(customer, modalRef)),
-                ],
-              ),
+              child: _buildCustomer360Profile(customer, modalRef),
             );
           },
         );
@@ -612,7 +599,7 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
                     if (ctx.mounted) Navigator.of(ctx).pop();
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text('Customer profile created successfully'),
                           backgroundColor: AppColors.success,
                           behavior: SnackBarBehavior.floating,

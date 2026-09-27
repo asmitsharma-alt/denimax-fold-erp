@@ -28,7 +28,7 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Three Pillars Visual Banner
-            const Text(
+            Text(
               'DENIMAX THREE-PILLAR EXPENSE ARCHITECTURE (MODULE 8)',
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary, letterSpacing: 0.5),
             ),
@@ -71,7 +71,7 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
             LayoutBuilder(
               builder: (context, constraints) {
                 final isNarrow = constraints.maxWidth < 600;
-                final title = const Text(
+                final title = Text(
                   'PILLAR 3: MISCELLANEOUS & OVERHEAD EXPENSES',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.pillarOverhead),
                 );
@@ -109,7 +109,7 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
               error: (e, _) => Center(child: Text('Error: $e')),
               data: (expenses) {
                 if (expenses.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Padding(
                       padding: EdgeInsets.all(32),
                       child: Text('No miscellaneous expenses logged yet', style: TextStyle(color: AppColors.textMuted)),
@@ -134,14 +134,14 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
                         title: Text('${exp.category} ${exp.payeeName != null ? "• ${exp.payeeName}" : ""}', style: const TextStyle(fontWeight: FontWeight.bold)),
                         subtitle: Text(
                           '${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(exp.expenseDate))} • Paid via ${exp.paymentMode}\n${exp.notes ?? ""}',
-                          style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                          style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                         ),
                         trailing: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(currencyFormat.format(exp.amount), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                            Text('Paid: ${currencyFormat.format(exp.paidAmount)}', style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                            Text('Paid: ${currencyFormat.format(exp.paidAmount)}', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
                           ],
                         ),
                       ),
@@ -177,7 +177,7 @@ class _ExpensesViewState extends ConsumerState<ExpensesView> {
             ],
           ),
           const SizedBox(height: 6),
-          Text(subtitle, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          Text(subtitle, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
         ],
       ),
     );

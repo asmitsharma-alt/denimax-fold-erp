@@ -53,7 +53,7 @@ class _SignatureDialogState extends State<SignatureDialog> {
       backgroundColor: AppColors.surface,
       title: Row(
         children: [
-          const Icon(Icons.draw_rounded, color: AppColors.primaryLight),
+          Icon(Icons.draw_rounded, color: AppColors.primaryLight),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -61,7 +61,7 @@ class _SignatureDialogState extends State<SignatureDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(widget.title, style: const TextStyle(fontSize: 16)),
-                Text(widget.subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                Text(widget.subtitle, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -95,10 +95,10 @@ class _SignatureDialogState extends State<SignatureDialog> {
               children: [
                 TextButton.icon(
                   onPressed: () => _controller.clear(),
-                  icon: const Icon(Icons.clear, size: 16, color: AppColors.error),
-                  label: const Text('Clear', style: TextStyle(color: AppColors.error)),
+                  icon: Icon(Icons.clear, size: 16, color: AppColors.error),
+                  label: Text('Clear', style: TextStyle(color: AppColors.error)),
                 ),
-                const Text(
+                Text(
                   'Supports S Pen / Stylus / Finger touch',
                   style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                 ),

@@ -56,11 +56,11 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                     width: 320,
                     child: _buildOrderList(orders, true),
                   ),
-                  const VerticalDivider(width: 1, color: AppColors.border),
+                  VerticalDivider(width: 1, color: AppColors.border),
                   Expanded(
                     child: _selectedOrder != null
                         ? _buildOrderDetailPane(_selectedOrder!)
-                        : const Center(
+                        : Center(
                             child: Text(
                               'Select an order from the list to view lots, allocate drums, or dispatch',
                               style: TextStyle(color: AppColors.textMuted),
@@ -154,15 +154,15 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                             shape: BoxShape.circle,
                             border: Border.all(color: AppColors.border, width: 0.75),
                           ),
-                          child: const Icon(Icons.local_laundry_service_rounded, size: 40, color: AppColors.primary),
+                          child: Icon(Icons.local_laundry_service_rounded, size: 40, color: AppColors.primary),
                         ),
                         const SizedBox(height: 16),
-                        const Text(
+                        Text(
                           'No Washing Orders Active',
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary, letterSpacing: -0.3),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'Receive denim fabrics, allocate across 8 specialized wash treatments, and lock rates snapshot.',
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
@@ -178,7 +178,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  padding: const EdgeInsets.fromLTRB(0, 4, 0, 80),
                   itemCount: orders.length,
                   itemBuilder: (context, index) {
                     final order = orders[index];
@@ -227,11 +227,11 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                                       children: [
                                         Text(
                                           order.orderNumber,
-                                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.3, color: AppColors.textPrimary),
+                                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.3, color: AppColors.textPrimary),
                                         ),
                                         Text(
                                           dateFormat.format(DateTime.fromMillisecondsSinceEpoch(order.orderDate)),
-                                          style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                          style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                                         ),
                                       ],
                                     ),
@@ -249,7 +249,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                                     ),
                                   ),
                                   const SizedBox(width: 4),
-                                  const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
+                                  Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
                                 ],
                               ),
                               const SizedBox(height: 10),
@@ -264,17 +264,17 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                                   children: [
                                     Row(
                                       children: [
-                                        const Icon(Icons.checkroom_rounded, size: 14, color: AppColors.textSecondary),
+                                        Icon(Icons.checkroom_rounded, size: 14, color: AppColors.textSecondary),
                                         const SizedBox(width: 6),
                                         Text(
                                           order.garmentType,
-                                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+                                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
                                         ),
                                       ],
                                     ),
                                     Text(
                                       '${order.totalPieces} pcs',
-                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                                     ),
                                   ],
                                 ),
@@ -323,7 +323,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                 ),
                 Text(
                   'Intake Date: ${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(order.orderDate))}',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 11),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -365,7 +365,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                         ),
                         Text(
                           'Intake Date: ${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(order.orderDate))}',
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                          style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                         ),
                       ],
                     ),
@@ -404,39 +404,67 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.border),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border, width: 0.75),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('CLIENT / SOURCING FIRM', style: TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 2),
-                        Text('${customer.customerName} (${customer.customerCode})', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-                        Text('Contact: ${customer.mobileNumber}', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        const Text('GARMENT CLASSIFICATION', style: TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 2),
-                        Text(order.garmentType, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.primaryLight)),
-                        Text('${order.totalPieces} total pieces', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                      ],
-                    ),
-                  ],
-                ),
+                child: isMobile
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('CLIENT / SOURCING FIRM', style: TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  '${order.totalPieces} pcs',
+                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text('${customer.customerName} (${customer.customerCode})', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: -0.2)),
+                          Text('Contact: ${customer.mobileNumber} • ${order.garmentType}', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                        ],
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('CLIENT / SOURCING FIRM', style: TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 2),
+                                Text('${customer.customerName} (${customer.customerCode})', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                                Text('Contact: ${customer.mobileNumber}', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                              ],
+                            ),
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text('GARMENT CLASSIFICATION', style: TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                              const SizedBox(height: 2),
+                              Text(order.garmentType, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                              Text('${order.totalPieces} total pieces', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                            ],
+                          ),
+                        ],
+                      ),
               );
             },
           ),
           const SizedBox(height: 20),
 
           // Physical Lots & Allocation Breakdown
-          const Text('PHYSICAL BATCH LOTS & PROCESS BREAKDOWN', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryLight)),
+          Text('PHYSICAL BATCH LOTS & PROCESS BREAKDOWN', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryLight)),
           const SizedBox(height: 10),
 
           lotsAsync.when(
@@ -492,14 +520,14 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                 ),
               ],
             ),
-            const Divider(height: 16, color: AppColors.border),
+            Divider(height: 16, color: AppColors.border),
 
             itemsAsync.when(
               loading: () => const LinearProgressIndicator(),
               error: (e, _) => Text('Error: $e'),
               data: (items) {
                 if (items.isEmpty) {
-                  return const Text('No processes allocated yet', style: TextStyle(color: AppColors.textMuted));
+                  return Text('No processes allocated yet', style: TextStyle(color: AppColors.textMuted));
                 }
 
                 return Table(
@@ -510,7 +538,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                     3: FlexColumnWidth(2),
                   },
                   children: [
-                    const TableRow(
+                    TableRow(
                       children: [
                         Text('Wash Treatment', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppColors.textSecondary)),
                         Text('Allocated Qty', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppColors.textSecondary)),
@@ -535,7 +563,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Text('₹${it.totalAmount.toInt()}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primaryLight)),
+                            child: Text('₹${it.totalAmount.toInt()}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primaryLight)),
                           ),
                         ],
                       );
@@ -560,22 +588,45 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Row(
-              children: [
-                Icon(Icons.local_shipping_rounded, size: 16, color: AppColors.secondary),
-                SizedBox(width: 6),
-                Text('DISPATCH LOGISTICS & GATE PASS', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.secondary)),
-              ],
+            Expanded(
+              child: Row(
+                children: [
+                  Icon(Icons.local_shipping_rounded, size: 16, color: AppColors.secondary),
+                  SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      'DISPATCH & GATE PASS',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.secondary, letterSpacing: 0.2),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             if (dispatchesAsync.hasValue && dispatchesAsync.value!.isNotEmpty) ...[
-              Text(
-                'Dispatched: ${dispatchesAsync.value!.fold(0, (sum, d) => sum + d.quantity)} / ${order.totalPieces} pcs',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primaryLight),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.secondary.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  '${dispatchesAsync.value!.fold(0, (sum, d) => sum + d.quantity)} / ${order.totalPieces} pcs',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppColors.secondary),
+                ),
               ),
             ] else ...[
-              Text(
-                'Pending (0/${order.totalPieces} pcs)',
-                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  'Pending 0/${order.totalPieces} pcs',
+                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                ),
               ),
             ],
           ],
@@ -590,7 +641,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
               color: AppColors.surfaceLight.withOpacity(0.2),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                 SizedBox(width: 10),
@@ -604,7 +655,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
               color: AppColors.error.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Text('Error loading dispatches: $err', style: const TextStyle(color: AppColors.error, fontSize: 12)),
+            child: Text('Error loading dispatches: $err', style: TextStyle(color: AppColors.error, fontSize: 12)),
           ),
           data: (dispatches) {
             if (dispatches.isEmpty) {
@@ -618,7 +669,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.inventory_2_outlined, color: AppColors.textMuted, size: 22),
+                    Icon(Icons.inventory_2_outlined, color: AppColors.textMuted, size: 22),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -626,14 +677,14 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                         children: [
                           Text(
                             order.status == 'Dispatched' ? 'Order Marked Dispatched' : 'No Gate Pass Issued Yet',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textPrimary),
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textPrimary),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             order.status == 'Dispatched'
                                 ? 'All lots dispatched. Historical gate pass records will appear here.'
                                 : 'Complete wash cycles and tap "Dispatch" to record vehicle, driver signature & print gate pass.',
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                            style: TextStyle(color: AppColors.textMuted, fontSize: 11),
                           ),
                         ],
                       ),
@@ -657,7 +708,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
-                    side: const BorderSide(color: AppColors.border),
+                    side: BorderSide(color: AppColors.border),
                   ),
                   color: AppColors.surfaceLight.withValues(alpha: 0.35),
                   child: Padding(
@@ -702,7 +753,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border.all(color: AppColors.success.withValues(alpha: 0.4)),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(Icons.edit_note_rounded, size: 12, color: AppColors.success),
@@ -728,9 +779,9 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.inventory_2_outlined, size: 13, color: AppColors.primaryLight),
+                                  Icon(Icons.inventory_2_outlined, size: 13, color: AppColors.primaryLight),
                                   const SizedBox(width: 4),
-                                  Text('${d.quantity} pcs dispatched', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primaryLight)),
+                                  Text('${d.quantity} pcs dispatched', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primaryLight)),
                                 ],
                               ),
                             ),
@@ -738,7 +789,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                             Expanded(
                               child: Text(
                                 dateFormat.format(DateTime.fromMillisecondsSinceEpoch(d.dispatchDate)),
-                                style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                                style: TextStyle(color: AppColors.textMuted, fontSize: 11),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -748,11 +799,11 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                           const SizedBox(height: 6),
                           Text(
                             'Logistics: ${d.notes}',
-                            style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontStyle: FontStyle.italic),
+                            style: TextStyle(fontSize: 11, color: AppColors.textMuted, fontStyle: FontStyle.italic),
                           ),
                         ],
 
-                        const Divider(height: 18, color: AppColors.border),
+                        Divider(height: 18, color: AppColors.border),
 
                         // Action Buttons: Print Gate Pass & Invoice Bill (Full width, balanced)
                         Row(
@@ -760,10 +811,10 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                             Expanded(
                               child: OutlinedButton.icon(
                                 onPressed: () => _handleThermalGatePassPrint(order, d),
-                                icon: const Icon(Icons.print_outlined, size: 15, color: AppColors.secondary),
-                                label: const Text('Print Gate Pass', style: TextStyle(fontSize: 12, color: AppColors.secondary, fontWeight: FontWeight.w600)),
+                                icon: Icon(Icons.print_outlined, size: 15, color: AppColors.secondary),
+                                label: Text('Print Gate Pass', style: TextStyle(fontSize: 12, color: AppColors.secondary, fontWeight: FontWeight.w600)),
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: AppColors.secondary),
+                                  side: BorderSide(color: AppColors.secondary),
                                   padding: const EdgeInsets.symmetric(vertical: 8),
                                   minimumSize: const Size(0, 36),
                                 ),
@@ -832,20 +883,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
           builder: (context, ref, _) {
             return SizedBox(
               height: MediaQuery.of(context).size.height * 0.9,
-              child: Column(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(top: 10, bottom: 6),
-                    width: 36,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: const Color(0x4DEBEBF5),
-                      borderRadius: BorderRadius.circular(2.5),
-                    ),
-                  ),
-                  Expanded(child: _buildOrderDetailPane(order, ref)),
-                ],
-              ),
+              child: _buildOrderDetailPane(order, ref),
             );
           },
         );
@@ -970,7 +1008,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.receipt_long_rounded, color: AppColors.primaryLight, size: 24),
+                    Icon(Icons.receipt_long_rounded, color: AppColors.primaryLight, size: 24),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text('Billing Options: ${order.orderNumber}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -978,7 +1016,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Choose whether to combine all challans in one bill or generate separate bills:',
                   style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                 ),
@@ -986,7 +1024,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                 Card(
                   color: AppColors.surfaceLight.withValues(alpha: 0.4),
                   child: ListTile(
-                    leading: const CircleAvatar(
+                    leading: CircleAvatar(
                       backgroundColor: AppColors.primary,
                       child: Icon(Icons.all_inbox_rounded, color: Colors.white, size: 20),
                     ),
@@ -1003,7 +1041,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                 Card(
                   color: AppColors.surfaceLight.withValues(alpha: 0.4),
                   child: ListTile(
-                    leading: const CircleAvatar(
+                    leading: CircleAvatar(
                       backgroundColor: AppColors.secondary,
                       child: Icon(Icons.receipt_outlined, color: Colors.white, size: 20),
                     ),
@@ -1053,7 +1091,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                 ],
               ),
               const SizedBox(height: 4),
-              const Text('Generate or view bill for individual gate passes:', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              Text('Generate or view bill for individual gate passes:', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
               const SizedBox(height: 16),
               ...dispatches.map((d) {
                 final existing = existingInvoices.where((inv) =>
@@ -1130,7 +1168,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
-                    leading: const CircleAvatar(
+                    leading: CircleAvatar(
                       backgroundColor: AppColors.success,
                       child: Icon(Icons.receipt_rounded, color: Colors.white, size: 20),
                     ),
@@ -1179,11 +1217,11 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(invoice.invoiceNumber, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.primaryLight)),
+                          Text(invoice.invoiceNumber, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.primaryLight)),
                           const SizedBox(height: 2),
-                          Text('Order: ${order.orderNumber}', style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                          Text('Order: ${order.orderNumber}', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
                           if (invoice.challanNumber != null)
-                            Text('Challan #: ${invoice.challanNumber}', style: const TextStyle(color: AppColors.secondary, fontSize: 13, fontWeight: FontWeight.bold)),
+                            Text('Challan #: ${invoice.challanNumber}', style: TextStyle(color: AppColors.secondary, fontSize: 13, fontWeight: FontWeight.bold)),
                         ],
                       ),
                       Chip(
@@ -1196,7 +1234,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Invoice Date:', style: TextStyle(color: AppColors.textMuted)),
+                      Text('Invoice Date:', style: TextStyle(color: AppColors.textMuted)),
                       Text(dateFormat.format(DateTime.fromMillisecondsSinceEpoch(invoice.invoiceDate)), style: const TextStyle(fontWeight: FontWeight.bold)),
                     ],
                   ),
@@ -1204,10 +1242,10 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Billed Pieces:', style: TextStyle(color: AppColors.textMuted)),
+                      Text('Billed Pieces:', style: TextStyle(color: AppColors.textMuted)),
                       Text(
                         '${billedDetails.totalBilledPieces} pcs${billedDetails.totalBilledPieces != order.totalPieces ? " (of ${order.totalPieces} intake)" : ""}',
-                        style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryLight),
+                        style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryLight),
                       ),
                     ],
                   ),
@@ -1215,7 +1253,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Subtotal:', style: TextStyle(color: AppColors.textMuted)),
+                      Text('Subtotal:', style: TextStyle(color: AppColors.textMuted)),
                       Text('₹${invoice.subtotal.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold)),
                     ],
                   ),
@@ -1224,8 +1262,8 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Discount:', style: TextStyle(color: AppColors.textMuted)),
-                        Text('-₹${invoice.discountAmount.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.success)),
+                        Text('Discount:', style: TextStyle(color: AppColors.textMuted)),
+                        Text('-₹${invoice.discountAmount.toStringAsFixed(2)}', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.success)),
                       ],
                     ),
                   ],
@@ -1234,7 +1272,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('GST Tax:', style: TextStyle(color: AppColors.textMuted)),
+                        Text('GST Tax:', style: TextStyle(color: AppColors.textMuted)),
                         Text('+₹${invoice.taxAmount.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold)),
                       ],
                     ),
@@ -1244,7 +1282,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text('Total Amount:', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                      Text('₹${invoice.finalTotal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.success)),
+                      Text('₹${invoice.finalTotal.toStringAsFixed(2)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.success)),
                     ],
                   ),
                   const SizedBox(height: 24),
@@ -1476,7 +1514,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                   backgroundColor: AppColors.surface,
                   title: Row(
                     children: [
-                      const Icon(Icons.local_shipping_rounded, color: AppColors.secondary),
+                      Icon(Icons.local_shipping_rounded, color: AppColors.secondary),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -1569,7 +1607,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                                 controller: damagedCtrl,
                                 keyboardType: TextInputType.number,
                                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                decoration: const InputDecoration(
+                                decoration: InputDecoration(
                                   labelText: 'Damaged / Destroyed Pieces (pcs)',
                                   helperText: 'Recorded for factory tracking; NOT billed to client',
                                   prefixIcon: Icon(Icons.warning_amber_rounded, color: AppColors.warning),
@@ -1590,7 +1628,7 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
                                   value: isFinalDispatch,
                                   activeColor: AppColors.secondary,
                                   title: const Text('Final Delivery / Close Order', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                  subtitle: const Text(
+                                  subtitle: Text(
                                     'Mark order as fully Dispatched, even if piece count is less due to damages.',
                                     style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                                   ),

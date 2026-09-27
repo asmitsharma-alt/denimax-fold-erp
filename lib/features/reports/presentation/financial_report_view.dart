@@ -32,7 +32,7 @@ class _FinancialReportViewState extends ConsumerState<FinancialReportView> {
                 final isMobile = constraints.maxWidth < 600;
                 return Row(
                   children: [
-                    const Icon(Icons.analytics_rounded, color: AppColors.primaryLight, size: 20),
+                    Icon(Icons.analytics_rounded, color: AppColors.primaryLight, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -72,7 +72,7 @@ class _FinancialReportViewState extends ConsumerState<FinancialReportView> {
                           children: [
                             const Text('Monthly Accrual Performance (₹)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                             const SizedBox(height: 4),
-                            const Text('Billed Services vs Operating Cost (Staff + Consumed Chemicals + Overhead)', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                            Text('Billed Services vs Operating Cost (Staff + Consumed Chemicals + Overhead)', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
                             const SizedBox(height: 24),
                             SizedBox(
                               height: 220,
@@ -313,7 +313,7 @@ class _FinancialReportViewState extends ConsumerState<FinancialReportView> {
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+            style: TextStyle(fontSize: 10, color: AppColors.textMuted),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -352,7 +352,7 @@ class _FinancialReportViewState extends ConsumerState<FinancialReportView> {
         const SizedBox(height: 2),
         Align(
           alignment: Alignment.centerRight,
-          child: Text('${pct.toStringAsFixed(1)}%', style: const TextStyle(fontSize: 10, color: AppColors.textMuted)),
+          child: Text('${pct.toStringAsFixed(1)}%', style: TextStyle(fontSize: 10, color: AppColors.textMuted)),
         ),
       ],
     );

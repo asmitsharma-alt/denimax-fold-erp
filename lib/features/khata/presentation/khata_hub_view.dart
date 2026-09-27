@@ -15,6 +15,7 @@ class KhataHubView extends ConsumerStatefulWidget {
 
 class _KhataHubViewState extends ConsumerState<KhataHubView> with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  int _tabIndex = 0;
   final currencyFormat = NumberFormat.currency(locale: 'en_IN', symbol: '₹ ', decimalDigits: 2);
   final dateFormat = DateFormat('dd MMM yyyy, hh:mm a');
 
@@ -22,6 +23,11 @@ class _KhataHubViewState extends ConsumerState<KhataHubView> with SingleTickerPr
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(() {
+      if (_tabController.indexIsChanging || _tabController.index != _tabIndex) {
+        setState(() => _tabIndex = _tabController.index);
+      }
+    });
   }
 
   @override
@@ -30,50 +36,100 @@ class _KhataHubViewState extends ConsumerState<KhataHubView> with SingleTickerPr
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(48),
-        child: Container(
-          color: AppColors.surface,
-          child: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelColor: AppColors.primaryLight,
-            unselectedLabelColor: AppColors.textSecondary,
-            indicatorColor: AppColors.primaryLight,
-            tabs: const [
-              Tab(icon: Icon(Icons.account_balance_wallet_rounded, size: 18), text: 'Customer Khata (Receivables)'),
-              Tab(icon: Icon(Icons.store_rounded, size: 18), text: 'Vendor Khata (Supplier Payables)'),
+  Widget _buildSegmentButton(int index, String label, IconData icon) {
+    final isSelected = _tabIndex == index;
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _tabIndex = index),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.surfaceLight : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            border: isSelected ? Border.all(color: AppColors.border, width: 0.5) : null,
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.25),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ]
+                : null,
+          ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 15,
+                color: isSelected ? Colors.white : AppColors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    letterSpacing: -0.2,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Column(
         children: [
-          _buildCustomerKhataList(),
-          _buildVendorKhataList(),
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.border, width: 0.5),
+            ),
+            child: Row(
+              children: [
+                _buildSegmentButton(0, 'Receivables', Icons.account_balance_wallet_rounded),
+                _buildSegmentButton(1, 'Payables', Icons.store_rounded),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _tabIndex == 0
+                ? _buildCustomerKhataList()
+                : _buildVendorKhataList(),
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.secondary,
         onPressed: () {
-          if (_tabController.index == 0) {
-            // Customer quick receipt
+          if (_tabIndex == 0) {
             _showQuickCustomerPaymentModal(context);
           } else {
-            // Add vendor
             _showAddVendorModal(context);
           }
         },
         icon: const Icon(Icons.add, color: Colors.white),
         label: Text(
-          _tabController.index == 0 ? 'Log Customer Receipt' : 'Add Chemical Vendor',
-          style: const TextStyle(color: Colors.white),
+          _tabIndex == 0 ? 'Log Customer Receipt' : 'Add Chemical Vendor',
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -87,95 +143,151 @@ class _KhataHubViewState extends ConsumerState<KhataHubView> with SingleTickerPr
       error: (e, _) => Center(child: Text('Error: $e')),
       data: (customers) {
         if (customers.isEmpty) {
-          return const Center(child: Text('No customers registered yet', style: TextStyle(color: AppColors.textMuted)));
+          return Center(child: Text('No customers registered yet', style: TextStyle(color: AppColors.textMuted)));
         }
 
-        return ListView.separated(
-          padding: const EdgeInsets.all(16),
+        return ListView.builder(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
           itemCount: customers.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
           itemBuilder: (context, index) {
             final c = customers[index];
             final txsAsync = ref.watch(customerTransactionsProvider(c.id));
 
-            return Card(
-              child: ExpansionTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.primary,
-                  child: Text(
-                    c.customerName[0].toUpperCase(),
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                  ),
+            return txsAsync.when(
+              loading: () => Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                height: 68,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceGrouped,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border, width: 0.75),
                 ),
-                title: Text(c.customerName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                subtitle: Text('${c.customerCode} • ${c.mobileNumber}'),
-                trailing: txsAsync.when(
-                  loading: () => const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-                  error: (_, __) => const SizedBox.shrink(),
-                  data: (txs) {
-                    final balance = txs.isNotEmpty ? txs.first.balanceAfter : c.openingBalance;
-                    return Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          currencyFormat.format(balance),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            color: balance > 0 ? AppColors.warning : AppColors.success,
+                child: const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))),
+              ),
+              error: (_, __) => const SizedBox.shrink(),
+              data: (txs) {
+                final balance = txs.isNotEmpty ? txs.first.balanceAfter : c.openingBalance;
+                final isDue = balance > 0;
+                final badgeColor = isDue ? AppColors.warning : AppColors.success;
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceGrouped,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border, width: 0.75),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Theme(
+                      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                      child: ExpansionTile(
+                        shape: const Border(),
+                        collapsedShape: const Border(),
+                        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                        leading: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(color: AppColors.primary.withValues(alpha: 0.3), width: 0.5),
+                          ),
+                          child: Center(
+                            child: Text(
+                              c.customerName.isNotEmpty ? c.customerName[0].toUpperCase() : 'C',
+                              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 16),
+                            ),
                           ),
                         ),
-                        Text(
-                          balance > 0 ? 'Due' : 'Cleared',
-                          style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                children: [
-                  txsAsync.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (e, _) => Text('Error: $e'),
-                    data: (txs) {
-                      if (txs.isEmpty) {
-                        return const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Text('No ledger entries yet', style: TextStyle(color: AppColors.textMuted)),
-                        );
-                      }
-
-                      return Column(
-                        children: txs.take(5).map((tx) {
-                          final isDebit = tx.debitAmount > 0;
-                          return ListTile(
-                            dense: true,
-                            leading: Icon(
-                              isDebit ? Icons.arrow_outward_rounded : Icons.arrow_downward_rounded,
-                              color: isDebit ? AppColors.error : AppColors.success,
-                              size: 16,
-                            ),
-                            title: Text(tx.transactionType, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                            subtitle: Text(
-                              '${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(tx.transactionDate))} ${tx.notes != null ? "• ${tx.notes}" : ""}',
-                              style: const TextStyle(fontSize: 10),
-                            ),
-                            trailing: Text(
-                              isDebit ? '+ ${currencyFormat.format(tx.debitAmount)}' : '- ${currencyFormat.format(tx.creditAmount)}',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: isDebit ? AppColors.error : AppColors.success,
-                                fontSize: 12,
+                        title: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                c.customerName,
+                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.2, color: AppColors.textPrimary),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                          );
-                        }).toList(),
-                      );
-                    },
+                            const SizedBox(width: 8),
+                            Text(
+                              currencyFormat.format(balance),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                                letterSpacing: -0.2,
+                                color: badgeColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${c.customerCode} • ${c.mobileNumber}',
+                                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                decoration: BoxDecoration(
+                                  color: badgeColor.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(5),
+                                  border: Border.all(color: badgeColor.withValues(alpha: 0.3), width: 0.5),
+                                ),
+                                child: Text(
+                                  isDue ? 'Due' : 'Cleared',
+                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: badgeColor),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        children: [
+                          if (txs.isEmpty)
+                            Padding(
+                              padding: EdgeInsets.all(12),
+                              child: Text('No ledger entries yet', style: TextStyle(color: AppColors.textMuted)),
+                            )
+                          else
+                            Column(
+                              children: txs.take(5).map((tx) {
+                                final isDebit = tx.debitAmount > 0;
+                                return ListTile(
+                                  dense: true,
+                                  leading: Icon(
+                                    isDebit ? Icons.arrow_outward_rounded : Icons.arrow_downward_rounded,
+                                    color: isDebit ? AppColors.error : AppColors.success,
+                                    size: 16,
+                                  ),
+                                  title: Text(tx.transactionType, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                  subtitle: Text(
+                                    '${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(tx.transactionDate))} ${tx.notes != null ? "• ${tx.notes}" : ""}',
+                                    style: const TextStyle(fontSize: 10),
+                                  ),
+                                  trailing: Text(
+                                    isDebit ? '+ ${currencyFormat.format(tx.debitAmount)}' : '- ${currencyFormat.format(tx.creditAmount)}',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: isDebit ? AppColors.error : AppColors.success,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                ],
-              ),
+                );
+              },
             );
           },
         );
@@ -191,108 +303,164 @@ class _KhataHubViewState extends ConsumerState<KhataHubView> with SingleTickerPr
       error: (e, _) => Center(child: Text('Error: $e')),
       data: (vendors) {
         if (vendors.isEmpty) {
-          return const Center(child: Text('No raw material vendors added yet', style: TextStyle(color: AppColors.textMuted)));
+          return Center(child: Text('No raw material vendors added yet', style: TextStyle(color: AppColors.textMuted)));
         }
 
-        return ListView.separated(
-          padding: const EdgeInsets.all(16),
+        return ListView.builder(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
           itemCount: vendors.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
           itemBuilder: (context, index) {
             final v = vendors[index];
             final txsAsync = ref.watch(vendorTransactionsProvider(v.id));
 
-            return Card(
-              child: ExpansionTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.pillarMaterials,
-                  child: Text(
-                    v.vendorName[0].toUpperCase(),
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                  ),
+            return txsAsync.when(
+              loading: () => Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                height: 68,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceGrouped,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border, width: 0.75),
                 ),
-                title: Text(v.vendorName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                subtitle: Text('Mobile: ${v.mobileNumber} ${v.gstNumber != null ? "• GST: ${v.gstNumber}" : ""}'),
-                trailing: txsAsync.when(
-                  loading: () => const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-                  error: (_, __) => const SizedBox.shrink(),
-                  data: (txs) {
-                    final balance = txs.isNotEmpty ? txs.first.balanceAfter : v.openingBalance;
-                    return Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          currencyFormat.format(balance),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            color: balance > 0 ? AppColors.error : AppColors.success,
+                child: const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))),
+              ),
+              error: (_, __) => const SizedBox.shrink(),
+              data: (txs) {
+                final balance = txs.isNotEmpty ? txs.first.balanceAfter : v.openingBalance;
+                final isPayable = balance > 0;
+                final badgeColor = isPayable ? AppColors.error : AppColors.success;
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceGrouped,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border, width: 0.75),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Theme(
+                      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                      child: ExpansionTile(
+                        shape: const Border(),
+                        collapsedShape: const Border(),
+                        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                        leading: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: AppColors.pillarMaterials.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(color: AppColors.pillarMaterials.withValues(alpha: 0.3), width: 0.5),
+                          ),
+                          child: Center(
+                            child: Text(
+                              v.vendorName.isNotEmpty ? v.vendorName[0].toUpperCase() : 'V',
+                              style: TextStyle(color: AppColors.pillarMaterials, fontWeight: FontWeight.bold, fontSize: 16),
+                            ),
                           ),
                         ),
-                        Text(
-                          balance > 0 ? 'Payable to Vendor' : 'Cleared',
-                          style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        child: ElevatedButton.icon(
-                          onPressed: () => _showVendorPaymentModal(context, v),
-                          icon: const Icon(Icons.payment, size: 16),
-                          label: const Text('Log Disbursed Payment'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  txsAsync.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (e, _) => Text('Error: $e'),
-                    data: (txs) {
-                      if (txs.isEmpty) {
-                        return const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Text('No transaction history', style: TextStyle(color: AppColors.textMuted)),
-                        );
-                      }
-
-                      return Column(
-                        children: txs.take(5).map((tx) {
-                          final isPurchase = tx.creditAmount > 0;
-                          return ListTile(
-                            dense: true,
-                            leading: Icon(
-                              isPurchase ? Icons.add_shopping_cart_rounded : Icons.money_off_rounded,
-                              color: isPurchase ? AppColors.error : AppColors.success,
-                              size: 16,
-                            ),
-                            title: Text(tx.transactionType, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                            subtitle: Text(
-                              '${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(tx.transactionDate))} ${tx.notes != null ? "• ${tx.notes}" : ""}',
-                              style: const TextStyle(fontSize: 10),
-                            ),
-                            trailing: Text(
-                              isPurchase ? '+ ${currencyFormat.format(tx.creditAmount)}' : '- ${currencyFormat.format(tx.debitAmount)}',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: isPurchase ? AppColors.error : AppColors.success,
-                                fontSize: 12,
+                        title: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                v.vendorName,
+                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: -0.2, color: AppColors.textPrimary),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                          );
-                        }).toList(),
-                      );
-                    },
+                            const SizedBox(width: 8),
+                            Text(
+                              currencyFormat.format(balance),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                                letterSpacing: -0.2,
+                                color: badgeColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Mobile: ${v.mobileNumber} ${v.gstNumber != null ? "• GST: ${v.gstNumber}" : ""}',
+                                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                decoration: BoxDecoration(
+                                  color: badgeColor.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(5),
+                                  border: Border.all(color: badgeColor.withValues(alpha: 0.3), width: 0.5),
+                                ),
+                                child: Text(
+                                  isPayable ? 'Payable' : 'Cleared',
+                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: badgeColor),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                child: ElevatedButton.icon(
+                                  onPressed: () => _showVendorPaymentModal(context, v),
+                                  icon: const Icon(Icons.payment, size: 16),
+                                  label: const Text('Log Disbursed Payment'),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (txs.isEmpty)
+                            Padding(
+                              padding: EdgeInsets.all(12),
+                              child: Text('No transaction history', style: TextStyle(color: AppColors.textMuted)),
+                            )
+                          else
+                            Column(
+                              children: txs.take(5).map((tx) {
+                                final isPurchase = tx.creditAmount > 0;
+                                return ListTile(
+                                  dense: true,
+                                  leading: Icon(
+                                    isPurchase ? Icons.shopping_cart_outlined : Icons.check_circle_outline,
+                                    color: isPurchase ? AppColors.warning : AppColors.success,
+                                    size: 16,
+                                  ),
+                                  title: Text(tx.transactionType, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                  subtitle: Text(
+                                    '${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(tx.transactionDate))} ${tx.notes != null ? "• ${tx.notes}" : ""}',
+                                    style: const TextStyle(fontSize: 10),
+                                  ),
+                                  trailing: Text(
+                                    isPurchase ? '+ ${currencyFormat.format(tx.creditAmount)}' : '- ${currencyFormat.format(tx.debitAmount)}',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: isPurchase ? AppColors.warning : AppColors.success,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                ],
-              ),
+                );
+              },
             );
           },
         );
@@ -317,7 +485,11 @@ class _KhataHubViewState extends ConsumerState<KhataHubView> with SingleTickerPr
             return StatefulBuilder(
               builder: (context, setModalState) {
                 return AlertDialog(
-                  backgroundColor: AppColors.surface,
+                  backgroundColor: AppColors.surfaceGrouped,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: AppColors.border, width: 0.75),
+                  ),
                   title: const Text('Quick Customer Payment Receipt'),
                   content: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 400),
@@ -397,7 +569,11 @@ class _KhataHubViewState extends ConsumerState<KhataHubView> with SingleTickerPr
         return Consumer(
           builder: (dialogCtx, dialogRef, _) {
             return AlertDialog(
-              backgroundColor: AppColors.surface,
+              backgroundColor: AppColors.surfaceGrouped,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: AppColors.border, width: 0.75),
+              ),
               title: const Text('Add Raw Material / Chemical Vendor'),
               content: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 400),
@@ -453,7 +629,11 @@ class _KhataHubViewState extends ConsumerState<KhataHubView> with SingleTickerPr
             return StatefulBuilder(
               builder: (context, setModalState) {
                 return AlertDialog(
-                  backgroundColor: AppColors.surface,
+                  backgroundColor: AppColors.surfaceGrouped,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: AppColors.border, width: 0.75),
+                  ),
                   title: Text('Disburse Payment to ${vendor.vendorName}'),
                   content: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 400),

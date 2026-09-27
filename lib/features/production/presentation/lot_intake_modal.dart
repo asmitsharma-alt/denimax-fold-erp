@@ -136,7 +136,7 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
               backgroundColor: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
-                side: const BorderSide(color: AppColors.border, width: 0.75),
+                side: BorderSide(color: AppColors.border, width: 0.75),
               ),
               clipBehavior: Clip.antiAlias,
               insetPadding: isMobile
@@ -150,7 +150,7 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                       // Header
                       Container(
                         padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 20, vertical: 14),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.surfaceLight,
                           border: Border(bottom: BorderSide(color: AppColors.border, width: 0.75)),
                         ),
@@ -169,12 +169,12 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                             Expanded(
                               child: Text(
                                 isMobile ? 'New Intake & Wash Matrix' : 'New Lot-Based Intake & 8-Wash Allocation Matrix',
-                                style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: -0.3),
+                                style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: -0.3),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary, size: 20),
+                              icon: Icon(Icons.close_rounded, color: AppColors.textSecondary, size: 20),
                               onPressed: () => Navigator.of(context).pop(),
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -267,7 +267,7 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                                 Expanded(
                                   child: Text(
                                     isMobile ? 'BATCH LOTS & 8-WASH MATRIX' : 'BATCH LOTS & 8-STAGE WASH ALLOCATION MATRIX',
-                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryLight, letterSpacing: 0.5),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryLight, letterSpacing: 0.5),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
@@ -305,12 +305,12 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.error_outline, color: AppColors.error),
+                                    Icon(Icons.error_outline, color: AppColors.error),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         _errorMessage!,
-                                        style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600),
+                                        style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600),
                                       ),
                                     ),
                                   ],
@@ -325,7 +325,7 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                     // Footer actions
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 20, vertical: 12),
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.surface,
                         border: Border(top: BorderSide(color: AppColors.border)),
                       ),
@@ -340,7 +340,7 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                                     Text('Lots: ${_lots.length}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                                     Text(
                                       'Received Pieces: ${_lots.fold(0, (s, l) => s + l.receivedPieces)}',
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primaryLight),
+                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primaryLight),
                                     ),
                                   ],
                                 ),
@@ -433,7 +433,7 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                   ),
                   if (_lots.length > 1)
                     IconButton(
-                      icon: const Icon(Icons.delete_outline, color: AppColors.error),
+                      icon: Icon(Icons.delete_outline, color: AppColors.error),
                       onPressed: () {
                         setState(() {
                           lot.dispose();
@@ -490,7 +490,7 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                   ),
                   if (_lots.length > 1)
                     IconButton(
-                      icon: const Icon(Icons.delete_outline, color: AppColors.error),
+                      icon: Icon(Icons.delete_outline, color: AppColors.error),
                       onPressed: () {
                         setState(() {
                           lot.dispose();
@@ -510,7 +510,7 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                 Expanded(
                   child: Text(
                     'Tick Wash Treatments for this Batch (${lot.selectedProcessCodes.length} selected):',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
                   ),
                 ),
                 TextButton.icon(
@@ -528,8 +528,8 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                   onPressed: () => setState(() => lot.clearAll()),
-                  icon: const Icon(Icons.clear_all_rounded, size: 14, color: AppColors.textMuted),
-                  label: const Text('Clear', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                  icon: Icon(Icons.clear_all_rounded, size: 14, color: AppColors.textMuted),
+                  label: Text('Clear', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
                 ),
               ],
             ),
@@ -605,7 +605,7 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
                                   const SizedBox(height: 2),
                                   Text(
                                     proc.processName,
-                                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                    style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -639,7 +639,7 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: AppColors.warning),
         ),
-        child: const Row(
+        child: Row(
           children: [
             Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 18),
             SizedBox(width: 8),
@@ -666,12 +666,12 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle_outline, color: AppColors.primaryLight, size: 18),
+          Icon(Icons.check_circle_outline, color: AppColors.primaryLight, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Batch: ${lot.receivedPieces} pcs × ₹${totalRate.toInt()}/pc (${lot.selectedProcessCodes.length} treatments) = Total ₹${estimatedTotal.toInt()}',
-              style: const TextStyle(color: AppColors.primaryLight, fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(color: AppColors.primaryLight, fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -735,7 +735,7 @@ class _LotIntakeModalState extends ConsumerState<LotIntakeModal> {
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Washing Order created successfully with snapshot rate locking!'),
             backgroundColor: AppColors.success,
           ),

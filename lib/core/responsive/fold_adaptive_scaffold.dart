@@ -97,7 +97,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
             _getCoverTitle(widget.title),
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.4,
@@ -105,7 +105,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
             ),
           ),
           actions: widget.actions,
-          bottom: const PreferredSize(
+          bottom: PreferredSize(
             preferredSize: Size.fromHeight(0.75),
             child: Divider(height: 0.75, color: AppColors.divider),
           ),
@@ -114,7 +114,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
         body: widget.body,
         floatingActionButton: widget.floatingActionButton,
         bottomNavigationBar: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surface,
             border: Border(top: BorderSide(color: AppColors.divider, width: 0.75)),
           ),
@@ -166,7 +166,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        bottom: const PreferredSize(
+        bottom: PreferredSize(
           preferredSize: Size.fromHeight(0.75),
           child: Divider(height: 0.75, color: AppColors.divider),
         ),
@@ -189,7 +189,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
                 widget.title,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.4,
@@ -206,7 +206,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: AppColors.border, width: 0.5),
                 ),
-                child: const Text('DeX Mode', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                child: Text('DeX Mode', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
               )
             else if (metrics.isLandscapeFloor)
               Container(
@@ -216,7 +216,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: AppColors.accent.withValues(alpha: 0.3), width: 0.5),
                 ),
-                child: const Text('Floor Landscape', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.accent)),
+                child: Text('Floor Landscape', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.accent)),
               ),
           ],
         ),
@@ -265,7 +265,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
               );
             },
           ),
-          const VerticalDivider(width: 0.75, thickness: 0.75, color: AppColors.divider),
+          VerticalDivider(width: 0.75, thickness: 0.75, color: AppColors.divider),
 
           // Master Pane (Left 30% / min 320 DP if provided)
           if (widget.masterPane != null) ...[
@@ -273,7 +273,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
               width: 320,
               child: widget.masterPane!,
             ),
-            const VerticalDivider(width: 0.75, thickness: 0.75, color: AppColors.divider),
+            VerticalDivider(width: 0.75, thickness: 0.75, color: AppColors.divider),
           ],
 
           // Workspace (Right 70%)
@@ -294,7 +294,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
       ),
       child: Text(
         '$shortcut: $action',
-        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
       ),
     );
   }
@@ -304,67 +304,8 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
       backgroundColor: AppColors.background,
       child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.only(bottom: 24),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           children: [
-            // Drawer Header Card (iOS Double-Bezel Inset)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
-              margin: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border, width: 0.75),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          'DENIMAX FOLD',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8, color: Colors.white),
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: AppColors.success.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.success.withValues(alpha: 0.4), width: 0.5),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.check_circle_rounded, size: 11, color: AppColors.success),
-                            SizedBox(width: 4),
-                            Text('Offline Ready', style: TextStyle(fontSize: 10, color: AppColors.success, fontWeight: FontWeight.w600)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Denim Washing & Garment ERP',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary, letterSpacing: -0.2),
-                  ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Samsung Z Fold • Knox Protected',
-                    style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-
             // Inset Grouped Sections (iOS Settings Architecture)
             _buildGroupedSection(
               title: 'OPERATIONS',
@@ -416,7 +357,7 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
           padding: const EdgeInsets.fromLTRB(28, 14, 16, 6),
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: AppColors.textMuted,
@@ -482,14 +423,14 @@ class _FoldAdaptiveScaffoldState extends State<FoldAdaptiveScaffold> {
                   ),
                 ),
                 if (isSelected)
-                  const Icon(Icons.check_rounded, color: AppColors.primary, size: 18)
+                  Icon(Icons.check_rounded, color: AppColors.primary, size: 18)
                 else
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 18),
+                  Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 18),
               ],
             ),
           ),
           if (!isLast)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(left: 58),
               child: Divider(height: 0.75, color: AppColors.divider),
             ),
